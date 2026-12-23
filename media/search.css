@@ -1,6 +1,6 @@
-html { scroll-padding-top: 150px; }
-body { padding: 0 16px 16px; color: var(--vscode-sideBar-foreground, var(--vscode-foreground)); }
-main { display: flex; flex-direction: column; }
+html { scroll-padding: 110px 0 60px; }
+body { padding: 0 16px; color: var(--vscode-sideBar-foreground, var(--vscode-foreground)); }
+main { display: flex; flex-direction: column; min-height: 100vh; }
 
 header { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
 header img { width: 28px; height: 28px; }
@@ -18,19 +18,27 @@ main:has(#query:placeholder-shown) #status { text-align: center; }
   padding: 8px 0;
   background: var(--vscode-sideBar-background);
 }
+#bottom {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-top: auto;
+  padding: 8px 0;
+  background: var(--vscode-sideBar-background);
+}
 #picker { margin-bottom: 8px; }
 summary { padding: 6px 2px; cursor: pointer; }
 #languages {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  max-height: min(45vh, max(40px, calc(100vh - 150px)));
+  max-height: min(45vh, max(40px, calc(100vh - 160px)));
   margin: 4px 0 0;
   padding: 2px;
   overflow-y: auto;
   list-style: none;
 }
-#languages button, #create, #more {
+#languages button, #all, #create, #more {
   padding: 6px 12px;
   font: inherit;
   color: var(--vscode-button-secondaryForeground);
@@ -39,8 +47,9 @@ summary { padding: 6px 2px; cursor: pointer; }
   border-radius: 4px;
   cursor: pointer;
 }
-#languages button:hover, #create:hover, #more:hover { background: var(--vscode-button-secondaryHoverBackground); }
-#create { width: 100%; margin-bottom: 8px; }
+#languages button:hover, #all:hover, #create:hover, #more:hover { background: var(--vscode-button-secondaryHoverBackground); }
+#create { width: 100%; }
+#all { margin: 4px 2px; }
 #more { margin-top: 8px; }
 
 #query {

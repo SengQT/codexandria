@@ -6,11 +6,11 @@ Your own library of Alexandria for code. Search beginner guides on **how to buil
 
 ## Use it
 1. Click the lighthouse in the left bar, or press `Ctrl+Alt+D`.
-2. Pick a language to open its full guide, from the recommended stack to publishing. Or use the list: every document is there. Type to narrow the list. Results appear as you type.
+2. Pick a language to open its full guide, from the recommended stack to publishing. The list then shows only what fits that language. Or use the list: every document is there. Type to narrow the list. Results appear as you type.
 3. Click a result, or press `Enter` to open the first one. The up and down arrows move through the list.
 
 ## Create an app
-Click **Create an app**, then pick a language, a name and a place. You get a new folder with starter files, a `.gitignore` and a README that says what goes where. Making the files works offline. Installing packages needs internet.
+Click **Create an app**, then pick a language, a name and a place. You get a new folder with starter files, a `.gitignore` and a README that says what goes where. VS Code then opens that folder with a terminal, and runs `npm install` if the app needs it. Making the files works offline. Installing packages needs internet.
 
 From a terminal, with Node.js installed:
 
@@ -18,7 +18,7 @@ From a terminal, with Node.js installed:
 npx github:SengQT/codexandria typescript my-app
 ```
 
-This one also runs `npm install` when the app needs it. Starter apps: `bash`, `cpp`, `go`, `html-css`, `javascript`, `python`, `rust` and `typescript`.
+Starter apps: `bash`, `cpp`, `go`, `html-css`, `javascript`, `python`, `rust` and `typescript`.
 
 ## Add your own docs
 Open Settings (`Ctrl+,`), search for `codexandria`, and add a folder such as `~/docs`.

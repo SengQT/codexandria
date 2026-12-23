@@ -5,6 +5,8 @@ const problems = document.getElementById("problems");
 const results = document.getElementById("results");
 const picker = document.getElementById("picker");
 const languages = document.getElementById("languages");
+const picked = document.getElementById("picked");
+const all = document.getElementById("all");
 const tip = document.getElementById("tip");
 const more = document.getElementById("more");
 const PAGE = 100;
@@ -16,29 +18,49 @@ let shownQuery;
 let openFirst = false;
 let limit = PAGE;
 let focusAt = -1;
+let language = vscode.getState()?.language;
+let tips = [];
+let tipsPath;
 
 function runSearch() {
-  vscode.setState({ query: query.value });
+  vscode.setState({ query: query.value, language });
   if (!loaded) return;
-  vscode.postMessage({ type: "search", query: query.value, limit });
+  vscode.postMessage({ type: "search", query: query.value, limit, language: language?.id });
 }
 
 function closePicker() {
   picker.open = false;
-  picker.querySelector("summary").focus();
+  picked.focus();
+}
+
+function pickLanguage(next) {
+  language = next;
+  limit = PAGE;
+  clearTimeout(timer);
+  showPicked();
+  showTip();
+  closePicker();
+  runSearch();
+}
+
+function showPicked() {
+  picked.textContent = language ? `Language: ${language.name}` : "Pick a language";
+  all.hidden = !language;
 }
 
 function showLanguages(found) {
-  const names = found.map((language) => language.name).join();
+  if (language) language = found.find(({ id }) => id === language.id);
+  showPicked();
+  const names = found.map(({ name }) => name).join();
   if (names === languages.dataset.names) return;
   languages.dataset.names = names;
-  languages.replaceChildren(...found.map((language) => {
+  languages.replaceChildren(...found.map((choice) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = language.name;
+    button.textContent = choice.name;
     button.addEventListener("click", () => {
-      closePicker();
-      vscode.postMessage({ type: "open", path: language.path });
+      pickLanguage(choice);
+      vscode.postMessage({ type: "open", path: choice.path });
     });
     const item = document.createElement("li");
     item.append(button);
@@ -46,12 +68,10 @@ function showLanguages(found) {
   }));
 }
 
-function showTip(tips) {
-  if (!tip.hidden || tips.length === 0) return;
-  const picked = tips[Math.floor(Math.random() * tips.length)];
-  tip.textContent = `Tip. ${picked.text}`;
-  tip.addEventListener("click", () => vscode.postMessage({ type: "open", path: picked.path }));
-  tip.hidden = false;
+function showTip() {
+  const related = tips.filter((text) => !language || language.tips.includes(text.split(":")[0]));
+  tip.hidden = related.length === 0;
+  tip.textContent = `Tip. ${related[Math.floor(Math.random() * related.length)]}`;
 }
 
 function showResults({ total, found }) {
@@ -77,7 +97,7 @@ function showResults({ total, found }) {
   if (openFirst) results.querySelector("button")?.click();
   openFirst = false;
   more.hidden = total <= found.length;
-  if (!query.value.trim()) status.textContent = libraryStatus;
+  if (!query.value.trim()) status.textContent = language ? `${language.name}: ${total.toLocaleString("en")} documents` : libraryStatus;
   else if (total === 0) status.textContent = "Nothing found. Try fewer or different words.";
   else if (total > found.length) status.textContent = `First ${found.length} of ${total} results`;
   else status.textContent = total === 1 ? "1 result" : `${total} results`;
@@ -90,10 +110,14 @@ window.addEventListener("message", ({ data }) => {
     libraryStatus = data.status;
     problems.textContent = data.problems.join("\n");
     showLanguages(data.languages);
-    showTip(data.tips);
+    tipsPath = data.tipsPath;
+    if (tips.length === 0) {
+      tips = data.tips;
+      showTip();
+    }
     runSearch();
   }
-  if (data.query !== query.value) return;
+  if (data.query !== query.value || data.language !== language?.id) return;
   if (data.type === "results") showResults(data);
   if (data.type === "error") {
     results.replaceChildren();
@@ -123,6 +147,9 @@ document.querySelector("form").addEventListener("submit", (event) => {
   openFirst = true;
   runSearch();
 });
+
+all.addEventListener("click", () => pickLanguage(undefined));
+tip.addEventListener("click", () => vscode.postMessage({ type: "open", path: tipsPath }));
 
 document.getElementById("create").addEventListener("click", () => vscode.postMessage({ type: "create" }));
 
