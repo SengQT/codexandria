@@ -96,8 +96,8 @@ function showResults({ total, found }) {
   results.replaceChildren(...found.flatMap((doc, index) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.title = doc.file;
-    for (const part of ["title", "file", "preview"]) {
+    button.title = doc.file ? `${doc.title}\n${doc.path}` : doc.title;
+    for (const part of ["title", "file", "preview"].filter((part) => doc[part])) {
       const span = document.createElement("span");
       span.className = part;
       span.textContent = doc[part];

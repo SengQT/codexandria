@@ -5,3 +5,4 @@ CLAUDE.md
 *.vsix
 media/store-icon.svg
 ideas.md
+.github/**
