@@ -18,8 +18,14 @@
     "commands": [
       { "command": "codexandria.search", "title": "Search the Library", "category": "Codexandria" },
       { "command": "codexandria.create", "title": "Create an App", "category": "Codexandria" },
-      { "command": "codexandria.example", "title": "Try an Example", "category": "Codexandria" }
+      { "command": "codexandria.example", "title": "Try an Example", "category": "Codexandria" },
+      { "command": "codexandria.explainError", "title": "Explain an Error", "category": "Codexandria" }
     ],
+    "menus": {
+      "editor/context": [
+        { "command": "codexandria.explainError", "when": "editorHasSelection", "group": "z_commands" }
+      ]
+    },
     "viewsContainers": {
       "activitybar": [
         { "id": "codexandria", "title": "Codexandria", "icon": "media/icon.svg" }
