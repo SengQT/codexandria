@@ -1,0 +1,11 @@
+/vendor/
+/node_modules/
+/public/build/
+/public/storage
+/storage/*.key
+/database/*.sqlite
+.phpunit.result.cache
+/.phpunit.cache/
+.env
+.env.*
+!.env.example
