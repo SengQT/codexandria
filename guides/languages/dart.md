@@ -16,7 +16,7 @@ This is how to build an app in Dart, from the first file to a published app. It 
 This is for a phone app. **Hover over a name** to see what it does.
 
 - [Flutter](#recommended-stack "Does: draws the screens and builds the app for Android and iPhone. It includes Dart."): one project for both phones.
-- [Material widgets](#recommended-stack "Write: buttons, lists, menus and forms from ready-made parts."): they come with Flutter.
+- [Material widgets](#recommended-stack "Write: buttons, lists, menus and forms from ready-made parts."): they are in the `material_ui` package. Older code uses `package:flutter/material.dart`, which is deprecated.
 - [Riverpod](#recommended-stack "Write: data that several screens share."): it keeps data code out of your screens. A tiny app can use setState instead.
 - [sqflite](#recommended-stack "Write: code that saves data in an SQLite database on the phone."): it works on Android and iPhone.
 - [flutter_test](#recommended-stack "Write: checks for your code and your screens."): new Flutter projects already have it.
@@ -71,7 +71,7 @@ File names use small letters and `_`.
 Starts the app and shows the first screen.
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'screens/notes_screen.dart';
 
@@ -101,7 +101,7 @@ One file for each full screen.
 `notes_screen.dart`:
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../services/note_store.dart';
 import '../widgets/note_card.dart';
@@ -147,7 +147,7 @@ Small parts that you use in more than one place.
 `note_card.dart`:
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NoteCard extends StatelessWidget {
   const NoteCard({super.key, required this.text});
@@ -187,7 +187,7 @@ class NoteStore {
 
 A name that starts with `_` can be used only in its own file. This store forgets the notes when the app closes. Use `sqflite` to keep them.
 
-**Not like this:** `import 'package:flutter/material.dart';` and a `Text` in here. What people see goes in `screens/` or `widgets/`.
+**Not like this:** `import 'package:material_ui/material_ui.dart';` and a `Text` in here. What people see goes in `screens/` or `widgets/`.
 
 ### `assets/`
 
@@ -250,12 +250,13 @@ publish_to: none
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.8.0
+  sdk: ^3.13.0
 
 dependencies:
   flutter:
     sdk: flutter
   http: ^1.7.0
+  material_ui: ^1.1.0
 
 dev_dependencies:
   flutter_test:
