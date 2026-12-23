@@ -1,5 +1,3 @@
-// The steps for lib/search.js, in order.
-// When you finish a step, delete its `{ todo: true }, ` so the test protects you from then on.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { search, preview } = require("../lib/search");
