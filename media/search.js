@@ -35,6 +35,7 @@ function closePicker() {
 
 function pickLanguage(next) {
   language = next;
+  shownQuery = undefined;
   limit = PAGE;
   clearTimeout(timer);
   showPicked();
