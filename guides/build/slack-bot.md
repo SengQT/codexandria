@@ -104,8 +104,8 @@ Add this script. npm writes the rest. [How to write a package.json file](../file
 ### `.env`
 
 ```text
-SLACK_BOT_TOKEN=paste-the-xoxb-token-here
-SLACK_APP_TOKEN=paste-the-xapp-token-here
+SLACK_BOT_TOKEN=your-bot-token
+SLACK_APP_TOKEN=your-app-token
 FEEDBACK_CHANNEL_ID=paste-a-channel-id-here
 ```
 
