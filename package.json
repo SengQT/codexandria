@@ -17,7 +17,8 @@
   "contributes": {
     "commands": [
       { "command": "codexandria.search", "title": "Search the Library", "category": "Codexandria" },
-      { "command": "codexandria.create", "title": "Create an App", "category": "Codexandria" }
+      { "command": "codexandria.create", "title": "Create an App", "category": "Codexandria" },
+      { "command": "codexandria.example", "title": "Try an Example", "category": "Codexandria" }
     ],
     "viewsContainers": {
       "activitybar": [

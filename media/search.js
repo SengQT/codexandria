@@ -83,6 +83,13 @@ function stepHeading(step) {
   return item;
 }
 
+function showRead(button) {
+  const mark = document.createElement("span");
+  mark.className = "read";
+  mark.textContent = "✓ Read";
+  button.append(mark);
+}
+
 function showResults({ total, found }) {
   const focused = focusAt >= 0 ? focusAt : [...results.querySelectorAll("button")].indexOf(document.activeElement);
   focusAt = -1;
@@ -96,6 +103,8 @@ function showResults({ total, found }) {
       span.textContent = doc[part];
       button.append(span);
     }
+    button.dataset.path = doc.path;
+    if (doc.read) showRead(button);
     button.addEventListener("click", () => vscode.postMessage({ type: "open", path: doc.path }));
     const item = document.createElement("li");
     item.append(button);
@@ -115,6 +124,10 @@ function showResults({ total, found }) {
 
 window.addEventListener("message", ({ data }) => {
   if (data.type === "focus") query.select();
+  if (data.type === "read") {
+    const button = [...results.querySelectorAll("button")].find((result) => result.dataset.path === data.path);
+    if (button && !button.querySelector(".read")) showRead(button);
+  }
   if (data.type === "library") {
     loaded = true;
     libraryStatus = data.status;
@@ -162,6 +175,7 @@ all.addEventListener("click", () => pickLanguage(undefined));
 tip.addEventListener("click", () => vscode.postMessage({ type: "open", path: tipsPath }));
 
 document.getElementById("create").addEventListener("click", () => vscode.postMessage({ type: "create" }));
+document.getElementById("example").addEventListener("click", () => vscode.postMessage({ type: "example" }));
 
 more.addEventListener("click", () => {
   focusAt = results.querySelectorAll("button").length;

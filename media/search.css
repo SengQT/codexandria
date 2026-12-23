@@ -19,6 +19,9 @@ main:has(#query:placeholder-shown) #status { text-align: center; }
   background: var(--vscode-sideBar-background);
 }
 #bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   position: sticky;
   bottom: 0;
   z-index: 1;
@@ -38,7 +41,7 @@ summary { padding: 6px 2px; cursor: pointer; }
   overflow-y: auto;
   list-style: none;
 }
-#languages button, #all, #create, #more {
+#languages button, #all, #create, #example, #more {
   padding: 6px 12px;
   font: inherit;
   color: var(--vscode-button-secondaryForeground);
@@ -47,8 +50,8 @@ summary { padding: 6px 2px; cursor: pointer; }
   border-radius: 4px;
   cursor: pointer;
 }
-#languages button:hover, #all:hover, #create:hover, #more:hover { background: var(--vscode-button-secondaryHoverBackground); }
-#create { width: 100%; }
+#languages button:hover, #all:hover, #create:hover, #example:hover, #more:hover { background: var(--vscode-button-secondaryHoverBackground); }
+#create, #example { flex: 1 1 110px; }
 #all { margin: 4px 2px; }
 #more { margin-top: 8px; }
 
@@ -117,3 +120,4 @@ summary { padding: 6px 2px; cursor: pointer; }
   margin-top: 2px;
 }
 .preview:empty { display: none; }
+.read { display: block; font-size: .9em; color: var(--vscode-descriptionForeground); }
