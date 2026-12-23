@@ -12,6 +12,7 @@
   "icon": "media/icon.png",
   "main": "./extension.js",
   "bin": "bin/create.js",
+  "activationEvents": ["onStartupFinished"],
   "capabilities": { "untrustedWorkspaces": { "supported": true } },
   "contributes": {
     "commands": [
