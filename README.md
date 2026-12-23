@@ -15,8 +15,10 @@ Click **Create an app**, then pick a language, a name and a place. You get a new
 From a terminal, with Node.js installed:
 
 ```sh
-npx github:SengQT/codexandria typescript my-app
+npx --allow-git=root github:SengQT/codexandria typescript my-app
 ```
+
+npm 12 blocks downloads from GitHub unless you add `--allow-git=root`.
 
 Starter apps: `bash`, `cpp`, `go`, `html-css`, `javascript`, `python`, `rust` and `typescript`.
 
