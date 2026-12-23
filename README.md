@@ -25,6 +25,9 @@ Starter apps: `bash`, `cpp`, `csharp`, `dart`, `go`, `html-css`, `java`, `javasc
 ## Try an example
 Click **Try an example** and pick one, such as the camera in your language. You get its code in a new folder, with the guide open beside a terminal.
 
+## Explain an error
+Select an error in the editor, right-click it and pick **Explain an Error**. For an error in the terminal, copy it, run **Codexandria: Explain an Error** from the Command Palette (`Ctrl+Shift+P`) with nothing selected in the editor, and paste it. You see the fixes that fit, and the guide each one comes from. If no guide knows the error, it says so. It works offline.
+
 ## Add your own docs
 Open Settings (`Ctrl+,`), search for `codexandria`, and add a folder such as `~/docs`.
 It reads `.md`, `.mdx`, `.asc`, `.adoc` and `.txt` files up to 1 MB. Nothing leaves your computer.
