@@ -1,0 +1,35 @@
+{
+  "name": "codexandria",
+  "displayName": "Codexandria: Offline Coding Guides",
+  "description": "Your own library of Alexandria for code. Search beginner build guides and your own docs, no internet needed.",
+  "version": "0.0.1",
+  "publisher": "SengQT",
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "https://github.com/SengQT/codexandria.git" },
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Education", "Other"],
+  "keywords": ["offline", "docs", "documentation", "guides", "beginner"],
+  "main": "./extension.js",
+  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "contributes": {
+    "commands": [
+      { "command": "codexandria.search", "title": "Search the Library", "category": "Codexandria" }
+    ],
+    "keybindings": [
+      { "command": "codexandria.search", "key": "ctrl+alt+d" }
+    ],
+    "configuration": {
+      "title": "Codexandria",
+      "properties": {
+        "codexandria.folders": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "scope": "machine",
+          "markdownDescription": "Extra folders to search, as full paths. `~` means your home folder. Example: `~/docs`"
+        }
+      }
+    }
+  },
+  "scripts": { "test": "node --test" }
+}
