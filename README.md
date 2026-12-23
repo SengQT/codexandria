@@ -1,36 +1,52 @@
 # Codexandria
 
-Your own library of Alexandria for code. Search beginner guides on **how to build things**, plus your own docs, without internet.
+Your own library of Alexandria for code. Beginner guides on **how to write code and build apps**, inside VS Code and without internet.
+
+![The Codexandria side bar: a language picker, a search box, and guides in steps](media/side-bar.png)
+
+## What is inside
+67 guides:
+
+- **Steps:** start a project, write it, check it, put it online.
+- **Things to build:** Telegram, Discord and Slack bots, a chat app, browser and VS Code extensions.
+- **Learn a language:** two guides for each of 15 languages. The first teaches types, functions, folders and how to use a function from another folder. The second uses real things, such as the camera, files and web APIs.
+- **Language guides:** the stack, folders, requirements and publishing for each language.
+
+The languages are Bash, C#, C++, Dart, Go, HTML and CSS, Java, JavaScript, Kotlin, PHP, Python, Ruby, Rust, Swift and TypeScript.
 
 ## Use it
 1. Click the lighthouse in the left bar, or press `Ctrl+Alt+D`.
-2. Pick a language to open its full guide, from the recommended stack to publishing. The list then shows only what fits that language. Or use the list: every document is there, in the order you need them: start, write, check, put online. Type to narrow the list. Results appear as you type.
-3. Click a result, or press `Enter` to open the first one. The up and down arrows move through the list.
+2. Search, or go down the list. It is in the order you need things.
+3. Click a guide to open it. `Enter` opens the first result, and the up and down arrows move through the list.
 
-Guides you have opened are marked **Read**.
+**Pick a language** opens its guide and hides what belongs to other languages. In the guides, hover over a folder name to see what goes in it, and click it for an example. Guides you have opened are marked **Read**.
 
 ## Create an app
-Click **Create an app**, then pick a language, a name and a place. You get a new folder with starter files, a `.gitignore` and a README that says what goes where. VS Code then opens that folder with a terminal, and runs `npm install` if the app needs it. Making the files works offline. Installing packages needs internet.
+Click **Create an app**, then pick a language, a name and a place. You get a new folder with starter files, a `.gitignore` and a README that says what goes where. VS Code opens the folder with a terminal, and runs `npm install` if the app needs it. Making the files works offline. Installing packages needs internet.
 
-From a terminal, with Node.js installed:
+The Kotlin and Swift starters run in the terminal. Their README says how to go on to a phone app.
+
+You can also do it from a terminal, with Node.js installed:
 
 ```sh
 npx --allow-git=root github:SengQT/codexandria typescript my-app
 ```
 
-npm 12 blocks downloads from GitHub unless you add `--allow-git=root`.
-
-Starter apps: `bash`, `cpp`, `csharp`, `dart`, `go`, `html-css`, `java`, `javascript`, `kotlin`, `php`, `python`, `ruby`, `rust`, `swift` and `typescript`.
+npm 12 blocks downloads from GitHub unless you add `--allow-git=root`. In place of `typescript`, use `bash`, `cpp`, `csharp`, `dart`, `go`, `html-css`, `java`, `javascript`, `kotlin`, `php`, `python`, `ruby`, `rust` or `swift`.
 
 ## Try an example
 Click **Try an example** and pick one, such as the camera in your language. You get its code in a new folder, with the guide open beside a terminal.
 
 ## Explain an error
-Select an error in the editor, right-click it and pick **Explain an Error**. For an error in the terminal, copy it, run **Codexandria: Explain an Error** from the Command Palette (`Ctrl+Shift+P`) with nothing selected in the editor, and paste it. You see the fixes that fit, and the guide each one comes from. If no guide knows the error, it says so. It works offline.
+Select an error in the editor, right-click it and pick **Explain an Error**. You see the fixes that fit and the guide each one comes from. If no guide knows the error, it says so.
+
+For an error in the terminal, copy it, press `Ctrl+Shift+P`, run **Codexandria: Explain an Error** with nothing selected in the editor, and paste it.
 
 ## Add your own docs
-Open Settings (`Ctrl+,`), search for `codexandria`, and add a folder such as `~/docs`.
-It reads `.md`, `.mdx`, `.asc`, `.adoc` and `.txt` files up to 1 MB. Nothing leaves your computer.
+Open Settings (`Ctrl+,`), search for `codexandria`, and add a folder such as `~/docs`. It reads `.md`, `.mdx`, `.asc`, `.adoc` and `.txt` files up to 1 MB. Nothing leaves your computer.
+
+## What was tested
+The code in the Learn guides was run on Linux, with fake cameras and stand-in services where a real one was needed. Code that needs an iPhone or Android phone was not run on one. Those guides say what else was not tested.
 
 ## Work on it
 Open this folder in VS Code and press `F5`. Run the tests with `npm test`. There is nothing to install.
