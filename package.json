@@ -11,10 +11,12 @@
   "keywords": ["offline", "docs", "documentation", "guides", "beginner"],
   "icon": "media/icon.png",
   "main": "./extension.js",
+  "bin": "bin/create.js",
   "capabilities": { "untrustedWorkspaces": { "supported": true } },
   "contributes": {
     "commands": [
-      { "command": "codexandria.search", "title": "Search the Library", "category": "Codexandria" }
+      { "command": "codexandria.search", "title": "Search the Library", "category": "Codexandria" },
+      { "command": "codexandria.create", "title": "Create an App", "category": "Codexandria" }
     ],
     "viewsContainers": {
       "activitybar": [
