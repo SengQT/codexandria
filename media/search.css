@@ -52,7 +52,10 @@ li button:hover .title { text-decoration: underline; }
 }
 
 .preview {
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   margin-top: 2px;
 }
 .preview:empty { display: none; }
