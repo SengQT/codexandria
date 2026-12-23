@@ -21,6 +21,7 @@ function showResults({ total, found }) {
   results.replaceChildren(...found.map((doc) => {
     const button = document.createElement("button");
     button.type = "button";
+    button.title = doc.file;
     for (const part of ["title", "file", "preview"]) {
       const span = document.createElement("span");
       span.className = part;
