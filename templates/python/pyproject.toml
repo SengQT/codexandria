@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "myapp"
+version = "0.1.0"
+dependencies = ["flask>=3", "python-dotenv>=1"]
+
+[tool.setuptools]
+packages = ["myapp"]
+
+[tool.setuptools.package-data]
+myapp = ["templates/*", "static/*"]

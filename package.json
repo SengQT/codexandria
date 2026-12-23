@@ -9,12 +9,26 @@
   "engines": { "vscode": "^1.90.0" },
   "categories": ["Education", "Other"],
   "keywords": ["offline", "docs", "documentation", "guides", "beginner"],
+  "icon": "media/icon.png",
   "main": "./extension.js",
+  "bin": "bin/create.js",
+  "activationEvents": ["onStartupFinished"],
   "capabilities": { "untrustedWorkspaces": { "supported": true } },
   "contributes": {
     "commands": [
-      { "command": "codexandria.search", "title": "Search the Library", "category": "Codexandria" }
+      { "command": "codexandria.search", "title": "Search the Library", "category": "Codexandria" },
+      { "command": "codexandria.create", "title": "Create an App", "category": "Codexandria" }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        { "id": "codexandria", "title": "Codexandria", "icon": "media/icon.svg" }
+      ]
+    },
+    "views": {
+      "codexandria": [
+        { "type": "webview", "id": "codexandria.library", "name": "Library", "icon": "media/icon.svg" }
+      ]
+    },
     "keybindings": [
       { "command": "codexandria.search", "key": "ctrl+alt+d" }
     ],

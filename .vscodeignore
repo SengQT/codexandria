@@ -3,3 +3,4 @@ test/**
 CLAUDE.md
 .gitignore
 *.vsix
+media/store-icon.svg
