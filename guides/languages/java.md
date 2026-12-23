@@ -24,17 +24,18 @@ For a web app: **Hover over a name** to see what you write with it.
 
 ## Folders
 
-**Hover over a name** to see what it can contain.
+**Hover over a name** to see what it can contain. **Click it** to see an example.
 
-- [`src/main/java/`](#what-goes-where "Can contain: your Java code, in folders that match the package names. Not here: tests, settings or images.")
-  - [`src/main/java/com/example/app/Application.java`](#what-goes-where "Can contain: the main method that starts the app. Not here: features; keep it short.")
-  - [`src/main/java/com/example/app/controller/`](#what-goes-where "Can contain: classes that answer web requests. Not here: database code.")
-  - [`src/main/java/com/example/app/service/`](#what-goes-where "Can contain: the rules and real work of the app. Not here: web addresses or HTML.")
-  - [`src/main/java/com/example/app/repository/`](#what-goes-where "Can contain: code that reads and saves data. Not here: rules about who may do what.")
-- [`src/main/resources/`](#what-goes-where "Can contain: application.properties, templates and other files that are not Java code. Not here: Java code or real passwords.")
-- [`src/test/java/`](#what-goes-where "Can contain: tests, in the same packages as the code. Not here: code the app needs to run.")
-- [`target/`](#what-goes-where "Can contain: what Maven builds. Not here: your own files; Maven can delete them.")
-- [`pom.xml`](#what-goes-where "Can contain: the app's name, packages and build settings. Not here: code or passwords.")
+- [`src/main/java/`](#srcmainjava "Can contain: your Java code, in folders that match the package names. Not here: tests, settings or images.")
+  - [`src/main/java/com/example/app/Application.java`](#srcmainjavacomexampleappapplicationjava "Can contain: the main method that starts the app. Not here: features; keep it short.")
+  - [`src/main/java/com/example/app/controller/`](#srcmainjavacomexampleappcontroller "Can contain: classes that answer web requests. Not here: database code.")
+  - [`src/main/java/com/example/app/service/`](#srcmainjavacomexampleappservice "Can contain: the rules and real work of the app. Not here: web addresses or HTML.")
+  - [`src/main/java/com/example/app/repository/`](#srcmainjavacomexampleapprepository "Can contain: code that reads and saves data. Not here: rules about who may do what.")
+- [`src/main/resources/`](#srcmainresources "Can contain: application.properties, templates and other files that are not Java code. Not here: Java code or real passwords.")
+- [`src/test/java/`](#srctestjava "Can contain: tests, in the same packages as the code. Not here: code the app needs to run.")
+- [`target/`](#target "Can contain: what Maven builds. Not here: your own files; Maven can delete them.")
+- [`pom.xml`](#pomxml "Can contain: the app's name, packages and build settings. Not here: code or passwords.")
+- [`.gitignore`](../files/gitignore.md "Can contain: names of files git must skip, such as target/. Not here: the secrets themselves. Click for examples.")
 
 ## What goes where
 
@@ -49,6 +50,279 @@ For a web app: **Hover over a name** to see what you write with it.
 | `src/test/java/` | Tests, in the same packages as the code | Code the app needs to run |
 | `target/` | What Maven builds | Your own files; Maven can delete them |
 | `pom.xml` | The app's name, packages and build settings | Code or passwords |
+| `.gitignore` | Names of files git must skip, such as `target/` | The secrets themselves |
+
+## Examples
+
+These examples fit together. They make two addresses, one that lists posts and one that adds a post. They keep the posts in memory, so the posts are gone after a restart.
+
+### `src/main/java/`
+
+Your Java code. The folder must match the `package` line at the top of the file.
+
+| File | First line |
+|---|---|
+| `src/main/java/com/example/app/Application.java` | `package com.example.app;` |
+| `src/main/java/com/example/app/service/PostService.java` | `package com.example.app.service;` |
+
+**Not like this:** `src/main/java/PostService.java` with `package com.example.app.service;`. Put the file in the matching folder.
+
+### `src/main/java/com/example/app/Application.java`
+
+The start of the app. `start.spring.io` may call it `AppApplication.java`.
+
+```java
+package com.example.app;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class Application {
+  public static void main(String[] args) {
+    SpringApplication.run(Application.class, args);
+  }
+}
+```
+
+Spring looks for your other classes in this package and the packages inside it.
+
+**Not like this:** a class in `com.other.posts`. Spring will not find it. Keep everything under `com.example.app`.
+
+### `src/main/java/com/example/app/controller/`
+
+A controller takes a web request and gives the answer.
+
+`PostController.java`:
+
+```java
+package com.example.app.controller;
+
+import com.example.app.service.PostService;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class PostController {
+  private final PostService posts;
+
+  public PostController(PostService posts) {
+    this.posts = posts;
+  }
+
+  @GetMapping("/posts")
+  public List<String> list() {
+    return posts.all();
+  }
+
+  @PostMapping("/posts")
+  @ResponseStatus(HttpStatus.CREATED)
+  public void add(@RequestBody String title) {
+    posts.add(title);
+  }
+}
+```
+
+Try it in a second terminal. On Windows, use `curl.exe`:
+
+```sh
+curl -H "Content-Type: text/plain" -d "Hello" http://localhost:8080/posts
+curl http://localhost:8080/posts
+```
+
+As written, anyone can add a post. Add a login before a real launch.
+
+**Not like this:** a database command inside a controller. It goes in `repository/`.
+
+### `src/main/java/com/example/app/service/`
+
+The rules of your app.
+
+`PostService.java`:
+
+```java
+package com.example.app.service;
+
+import com.example.app.repository.PostRepository;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class PostService {
+  private final PostRepository posts;
+
+  public PostService(PostRepository posts) {
+    this.posts = posts;
+  }
+
+  public List<String> all() {
+    return posts.findAll();
+  }
+
+  public void add(String title) {
+    if (title.isBlank() || title.length() > 100) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Use 1 to 100 letters");
+    }
+    posts.save(title.strip());
+  }
+}
+```
+
+**Not like this:** `new PostRepository()` inside a service. Ask for it in the constructor, as above, and Spring gives it to you.
+
+### `src/main/java/com/example/app/repository/`
+
+Code that reads and saves data.
+
+`PostRepository.java`:
+
+```java
+package com.example.app.repository;
+
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class PostRepository {
+  private final List<String> posts = new CopyOnWriteArrayList<>();
+
+  public List<String> findAll() {
+    return List.copyOf(posts);
+  }
+
+  public void save(String title) {
+    posts.add(title);
+  }
+}
+```
+
+To keep posts after a restart, change only this folder to use a database, with the JPA package from the [`pom.xml`](#pomxml) table.
+
+**Not like this:** `if (user.isAdmin())` in a repository. Rules go in `service/`.
+
+### `src/main/resources/`
+
+Files that are not Java code.
+
+- `application.properties` holds settings.
+- `templates/home.html` is a Thymeleaf page.
+- `static/style.css` opens at `/style.css`.
+
+`application.properties`:
+
+```properties
+server.port=${PORT:8080}
+weather.key=${WEATHER_KEY:}
+```
+
+`${PORT:8080}` means "use `PORT` from the computer, or 8080 when it is missing". Your code gets a value like this:
+
+```java
+public WeatherService(@Value("${weather.key}") String key) {
+  this.key = key;
+}
+```
+
+Set the real value in the terminal before you start the app: `export WEATHER_KEY=your-key`. In PowerShell, use `$env:WEATHER_KEY="your-key"`. If you keep secrets in a file such as `application-local.properties`, list that file in `.gitignore`.
+
+**Not like this:** `weather.key=abc123` in `application.properties`. This file goes into git, so everyone with the code can read it.
+
+### `src/test/java/`
+
+Code that checks your code, in the same packages.
+
+`src/test/java/com/example/app/service/PostServiceTest.java`:
+
+```java
+package com.example.app.service;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import com.example.app.repository.PostRepository;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.web.server.ResponseStatusException;
+
+class PostServiceTest {
+  private final PostService posts = new PostService(new PostRepository());
+
+  @Test
+  void savesAPost() {
+    posts.add(" Hello ");
+    assertEquals(List.of("Hello"), posts.all());
+  }
+
+  @Test
+  void refusesAnEmptyTitle() {
+    assertThrows(ResponseStatusException.class, () -> posts.add(" "));
+  }
+}
+```
+
+Run the tests with `./mvnw test`.
+
+**Not like this:** a test in `src/main/java/`. It becomes part of the finished app. Tests go in `src/test/java/`.
+
+### `target/`
+
+Maven makes this folder. The finished app is a `.jar` file in it. Do not save it in git. To make it again, run:
+
+```sh
+./mvnw clean package
+```
+
+**Not like this:** a file of your own in `target/`. `clean` deletes the whole folder.
+
+### `pom.xml`
+
+The app's name, Java version and packages. Maven has no built-in command to add a package. Find it at `central.sonatype.com`, copy the lines, paste them inside `<dependencies>` and run `./mvnw compile`:
+
+```xml
+<dependencies>
+  <dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc</artifactId>
+  </dependency>
+  <dependency>
+    <groupId>org.apache.commons</groupId>
+    <artifactId>commons-csv</artifactId>
+    <version>1.14.1</version>
+  </dependency>
+</dependencies>
+```
+
+This is only the package part of the file.
+
+| You see | Means |
+|---|---|
+| No `<version>` | Spring Boot picks one that fits. Do this for packages it knows |
+| `1.14.1` | This version |
+| `0.0.1-SNAPSHOT` | A version that is not finished. Fine for your own app |
+| `<scope>test</scope>` | Only for tests |
+
+Maven has no sign for "or newer" that people use every day. You change the number yourself.
+
+| You need | Package | Write a version? |
+|---|---|---|
+| Checks such as "not empty" | `spring-boot-starter-validation` | No |
+| Login and roles | `spring-boot-starter-security` | No |
+| HTML pages | `spring-boot-starter-thymeleaf` | No |
+| Saving data in a database | `spring-boot-starter-data-jpa` | No |
+| PostgreSQL | `org.postgresql:postgresql` | No |
+| Reading CSV files | `org.apache.commons:commons-csv` | Yes |
+
+The names that start with `spring-boot` have the group `org.springframework.boot`.
+
+**Not like this:** a different `<version>` on each `spring-boot-starter` package. They can stop working together. Leave the version out.
 
 ## Rules and habits
 

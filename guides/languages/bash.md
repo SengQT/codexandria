@@ -25,16 +25,16 @@ For a terminal tool:
 
 ## Folders
 
-**Hover over a name** to see what it can contain.
+**Hover over a name** to see what it can contain. **Click it** to see an example.
 
-- [`bin/`](#what-goes-where "Can contain: the commands people run. Not here: helper code or tests.")
-  - [`bin/mytool`](#what-goes-where "Can contain: the start of the tool, which reads the options and calls functions. Not here: passwords.")
-- [`lib/`](#what-goes-where "Can contain: .sh files with functions that several commands share. Not here: commands people run directly.")
-- [`test/`](#what-goes-where "Can contain: .bats files that check your tool. Not here: code the tool needs to run.")
-- [`.env`](#what-goes-where "Can contain: passwords and keys for your computer. Not here: anything you put on GitHub.")
-- [`.gitignore`](#what-goes-where "Can contain: names of files git must skip, such as .env. Not here: the secrets themselves.")
-- [`README.md`](#what-goes-where "Can contain: what the tool does, how to install it and an example. Not here: code the tool needs.")
-- [`LICENSE`](#what-goes-where "Can contain: the rules for reusing your code. Not here: instructions.")
+- [`bin/`](#bin "Can contain: the commands people run. Not here: helper code or tests.")
+  - [`bin/mytool`](#binmytool "Can contain: the start of the tool, which reads the options and calls functions. Not here: passwords.")
+- [`lib/`](#lib "Can contain: .sh files with functions that several commands share. Not here: commands people run directly.")
+- [`test/`](#test "Can contain: .bats files that check your tool. Not here: code the tool needs to run.")
+- [`.env`](#env "Can contain: passwords and keys for your computer. Not here: anything you put on GitHub.")
+- [`.gitignore`](../files/gitignore.md "Can contain: names of files git must skip, such as .env. Not here: the secrets themselves.")
+- [`README.md`](#readmemd "Can contain: what the tool does, how to install it and an example. Not here: code the tool needs.")
+- [`LICENSE`](#license "Can contain: the rules for reusing your code. Not here: instructions.")
 
 ## What goes where
 
@@ -48,6 +48,162 @@ For a terminal tool:
 | `.gitignore` | Names of files git must skip, such as `.env` | The secrets themselves |
 | `README.md` | What the tool does, how to install it and an example | Code the tool needs |
 | `LICENSE` | The rules for reusing your code | Instructions |
+
+## Examples
+
+### `bin/`
+
+The commands people run. They have no `.sh` at the end, so people type a plain name.
+
+- `bin/mytool`: the main command
+
+**Not like this:** a command you forgot to mark as runnable. Run `chmod +x bin/mytool` once.
+
+### `bin/mytool`
+
+The start of the tool. It finds its own folder, loads the helpers and calls one of them.
+
+`bin/mytool`:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$root/lib/files.sh"
+
+if [[ "${1:-}" == "--help" ]]; then
+  echo "Use: mytool [folder]"
+  exit 0
+fi
+
+count_files "${1:-.}"
+```
+
+The order matters: first the `#!` line, then `set`, then `source`, then your own code. `$1` is the first word after the command.
+
+**Not like this:** `source lib/files.sh`. It only works when you are in the project folder. Use `"$root/lib/files.sh"`.
+
+### `lib/`
+
+Functions that your commands share.
+
+- `lib/files.sh`: counts files
+- `lib/messages.sh`: shows errors
+
+`lib/files.sh`:
+
+```bash
+#!/usr/bin/env bash
+
+count_files() {
+  local folder="$1"
+  if [[ ! -d "$folder" ]]; then
+    echo "Not a folder: $folder" >&2
+    return 1
+  fi
+  find "$folder" -type f -exec printf '.' \; | wc -c
+}
+```
+
+`local` keeps the name inside the function. `>&2` sends the message to the place for errors.
+
+**Not like this:** `exit 1` in a helper. It closes the whole tool. Use `return 1`, and let `bin/mytool` decide.
+
+### `test/`
+
+Checks for your tool, run by Bats. File names end in `.bats`.
+
+- `test/mytool.bats`: checks `bin/mytool`
+
+`test/mytool.bats`:
+
+```bash
+@test "help says how to use it" {
+  run ./bin/mytool --help
+  [ "$status" -eq 0 ]
+  [ "$output" = "Use: mytool [folder]" ]
+}
+
+@test "a missing folder is an error" {
+  run ./bin/mytool /no/such/folder
+  [ "$status" -eq 1 ]
+}
+```
+
+Run it from the project folder with `bats test`.
+
+**Not like this:** `["$status" -eq 0]`. Bash needs a space after `[` and before `]`.
+
+### `.env`
+
+Secrets for your computer. One `NAME=value` on each line, with no spaces around `=`. Put quotes around a value that has spaces.
+
+`.env`:
+
+```bash
+API_KEY=your-key-here
+FOLDER="My Documents"
+```
+
+Bash does not read this file by itself. The starter app does not either, so add this to `bin/mytool`, under the `source` line:
+
+```bash
+if [[ -f "$root/.env" ]]; then
+  source "$root/.env"
+fi
+
+: "${API_KEY:?Add API_KEY to .env}"
+```
+
+The last line stops the tool with a message when the key is missing.
+
+`source` runs the file as code, so only load a `.env` that you wrote. [`.gitignore`](../files/gitignore.md) must list it.
+
+**Not like this:** `API_KEY = your-key-here`. With spaces, Bash thinks `API_KEY` is a command.
+
+### `README.md`
+
+The first thing people read. Say what it does, what it needs and how to run it.
+
+`README.md`:
+
+```markdown
+# mytool
+
+Counts the files in a folder.
+
+Needs Linux or macOS with Bash.
+
+1. Download the project.
+2. Run `./bin/mytool ~/Documents`.
+
+It prints one number, such as `42`.
+```
+
+`#` makes a title and `1.` makes a numbered list. Leave a space after both.
+
+**Not like this:** "Easy to use!" with no example. Show the exact command and what it prints.
+
+### `LICENSE`
+
+Says what others may do with your code. Without one, people have no clear right to reuse it.
+
+You do not write it yourself. Pick one on choosealicense.com and copy the whole text. The start of the MIT License looks like this:
+
+```
+MIT License
+
+Copyright (c) 2026 Your Name
+```
+
+| Licence | In short |
+|---|---|
+| MIT | Do almost anything, but keep my name and this text |
+| Apache 2.0 | Like MIT, with extra rules about patents |
+| GPL 3.0 | If you share a changed version, share its code too |
+
+**Not like this:** only the word "MIT" in the file. Paste the full text.
 
 ## Rules and habits
 

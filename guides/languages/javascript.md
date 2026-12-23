@@ -23,17 +23,18 @@ Fees checked December 2026.
 
 ## Folders
 
-**Hover over a name** to see what it can contain.
+**Hover over a name** to see what it can contain. **Click it** to see an example.
 
-- [`src/`](#what-goes-where "Can contain: your own code. Not here: installed packages or passwords.")
-  - [`src/index.js`](#what-goes-where "Can contain: the code that starts the app. Not here: every feature in one long file.")
-  - [`src/routes/`](#what-goes-where "Can contain: which web address runs which code. Not here: long database code.")
-  - [`src/services/`](#what-goes-where "Can contain: the real work, such as saving an order. Not here: web addresses or HTML.")
-- [`public/`](#what-goes-where "Can contain: images, CSS and browser JavaScript that anyone may download. Not here: passwords or server code.")
-- [`test/`](#what-goes-where "Can contain: code that checks your code. Not here: code the app needs to run.")
-- [`node_modules/`](#what-goes-where "Can contain: packages that npm installed. Not here: your own code; npm can replace it.")
-- [`package.json`](#what-goes-where "Can contain: package names, versions and commands. Not here: code, comments or passwords.")
-- [`.env`](#what-goes-where "Can contain: passwords and keys for your computer. Not here: anything you put on GitHub.")
+- [`src/`](#src "Can contain: your own code. Not here: installed packages or passwords.")
+  - [`src/index.js`](#srcindexjs "Can contain: the code that starts the app. Not here: every feature in one long file.")
+  - [`src/routes/`](#srcroutes "Can contain: which web address runs which code. Not here: long database code.")
+  - [`src/services/`](#srcservices "Can contain: the real work, such as saving an order. Not here: web addresses or HTML.")
+- [`public/`](#public "Can contain: images, CSS and browser JavaScript that anyone may download. Not here: passwords or server code.")
+- [`test/`](#test "Can contain: code that checks your code. Not here: code the app needs to run.")
+- [`node_modules/`](#node_modules "Can contain: packages that npm installed. Not here: your own code; npm can replace it.")
+- [`package.json`](../files/package-json.md "Can contain: package names, versions and commands. Not here: code, comments or passwords.")
+- [`.env`](#env "Can contain: passwords and keys for your computer. Not here: anything you put on GitHub.")
+- [`.gitignore`](../files/gitignore.md "Can contain: names of files git must skip, such as node_modules and .env. Not here: the secrets themselves.")
 
 ## What goes where
 
@@ -48,6 +49,202 @@ Fees checked December 2026.
 | `node_modules/` | Packages that npm installed | Your own code; npm can replace it |
 | `package.json` | Package names, versions and commands | Code, comments or passwords |
 | `.env` | Passwords and keys for your computer | Anything you put on GitHub |
+| `.gitignore` | Names of files git must skip, such as node_modules and .env | The secrets themselves |
+
+## Examples
+
+### `src/`
+
+Your own code.
+
+- `src/index.js`: starts the app
+- `src/app.js`: joins the parts together
+- `src/routes/`: the web addresses
+- `src/services/`: the real work
+
+`src/app.js`:
+
+```js
+import express from 'express'
+import { posts } from './routes/posts.js'
+
+export const app = express()
+
+app.use(express.json())
+app.use(express.static('public'))
+app.use('/api/posts', posts)
+```
+
+`import` needs `"type": "module"` in [`package.json`](../files/package-json.md). The starter app has it.
+
+**Not like this:** `import { posts } from './routes/posts'`. Node.js needs the ending: `./routes/posts.js`.
+
+### `src/index.js`
+
+Starts the app. Keep it short.
+
+`src/index.js`:
+
+```js
+import { app } from './app.js'
+
+const port = process.env.PORT ?? 3000
+
+app.listen(port, (error) => {
+  if (error) throw error
+  console.log(`Open http://localhost:${port}`)
+})
+```
+
+**Not like this:** `app.listen(3000)` only. Many hosts choose the port for you, so read `process.env.PORT`.
+
+### `src/routes/`
+
+Which address runs which code. One file for each topic.
+
+- `src/routes/posts.js`: everything under `/api/posts`
+- `src/routes/users.js`: everything under `/api/users`
+
+`src/routes/posts.js`:
+
+```js
+import { Router } from 'express'
+import { addPost, getPosts } from '../services/posts.js'
+
+export const posts = Router()
+
+posts.get('/', (request, response) => {
+  response.json(getPosts())
+})
+
+posts.post('/', (request, response) => {
+  const title = String(request.body?.title ?? '').trim()
+  if (!title) return response.status(400).json({ error: 'Write a title' })
+  response.status(201).json(addPost(title))
+})
+```
+
+This example lets anyone add a post. In a real app, check who is asking first.
+
+**Not like this:** database code between these lines. Put it in `src/services/`, so you can test it without a server.
+
+### `src/services/`
+
+The real work, with no web addresses in it.
+
+- `src/services/posts.js`: reads and saves posts
+- `src/services/email.js`: sends email
+
+`src/services/posts.js`:
+
+```js
+const posts = [{ id: 1, title: 'My first post' }]
+
+export function getPosts() {
+  return posts
+}
+
+export function addPost(title) {
+  const post = { id: posts.length + 1, title }
+  posts.push(post)
+  return post
+}
+```
+
+This list is lost when the app restarts. A real app saves to a database in these same functions.
+
+**Not like this:** `response.json(...)` here. Return the value, and let the file in `src/routes/` answer.
+
+### `public/`
+
+Files the browser may download. Leave out the word `public` in the address.
+
+- `public/index.html`: opens at `/`
+- `public/style.css`: opens at `/style.css`
+- `public/main.js`: runs in the browser
+
+`public/main.js`:
+
+```js
+const response = await fetch('/api/posts')
+const posts = await response.json()
+
+for (const post of posts) {
+  const item = document.createElement('li')
+  item.textContent = post.title
+  document.querySelector('ul').append(item)
+}
+```
+
+Load it with `<script type="module" src="main.js"></script>` in a page that has a `<ul>`.
+
+**Not like this:** `process.env.API_KEY` here. The browser has no `process`, and visitors can read this file. Keep keys in `src/`.
+
+### `test/`
+
+Checks for your code. File names end in `.test.js`.
+
+- `test/posts.test.js`: checks `src/services/posts.js`
+
+`test/posts.test.js`:
+
+```js
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { addPost, getPosts } from '../src/services/posts.js'
+
+test('a new post is in the list', () => {
+  addPost('Hello')
+  assert.equal(getPosts().at(-1).title, 'Hello')
+})
+```
+
+Run it with `npm test`.
+
+**Not like this:** a test that uses your real database. It can change or delete real data.
+
+### `node_modules/`
+
+The packages your app uses. `npm install` makes this folder from `package.json` and `package-lock.json`.
+
+- `node_modules/express/`: the Express package
+- many more folders, because packages use other packages
+
+You can delete it at any time and make it again:
+
+```sh
+npm install
+```
+
+**Not like this:** changing a file in here. Your change is lost at the next install. List this folder in [`.gitignore`](../files/gitignore.md), and do save `package-lock.json` in git.
+
+### `.env`
+
+Secrets for your computer. One `NAME=value` on each line, with no spaces around `=`.
+
+`.env`:
+
+```
+DATABASE_URL=your-database-address
+EMAIL_KEY=your-key-here
+```
+
+Tell Node.js to read it:
+
+```sh
+node --env-file=.env src/index.js
+```
+
+Then use it in your code:
+
+```js
+const key = process.env.EMAIL_KEY
+if (!key) throw new Error('Add EMAIL_KEY to .env')
+```
+
+In the starter app, `npm run dev` already reads `.env`. [`.gitignore`](../files/gitignore.md) must list this file. On your host, type the same names in its settings page.
+
+**Not like this:** `const key = 'abc123'` in your code. It ends up in git, where others can find it.
 
 ## Rules and habits
 
@@ -63,13 +260,14 @@ Install the LTS version of Node.js from nodejs.org, and Git. Then run:
 mkdir my-app
 cd my-app
 npm init -y
+npm pkg set type=module
 npm install express
 ```
 
-Create `src/index.js`:
+`type=module` lets you write `import`. Create `src/index.js`:
 
 ```js
-const express = require('express')
+import express from 'express'
 
 const app = express()
 const port = process.env.PORT || 3000

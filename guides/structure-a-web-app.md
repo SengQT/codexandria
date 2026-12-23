@@ -164,6 +164,25 @@ You can also put `app`, `components` and `lib` inside a folder called `src`. Kee
 
 **Rule:** a folder has no web address of its own until it has a `page.tsx` or a `route.ts`.
 
+**Example:**
+
+```text
+app/
+  layout.tsx
+  page.tsx
+  about/
+    page.tsx
+  posts/
+    page.tsx
+    [id]/
+      page.tsx
+  api/
+    posts/
+      route.ts
+```
+
+A folder in square brackets stands for any value, so `app/posts/[id]/page.tsx` opens at `/posts/1` and `/posts/2`.
+
 ## `app/layout.tsx`
 
 **What it is:** the frame around every page.
@@ -208,6 +227,23 @@ export default function Page() {
 
 **Rule:** one folder cannot have both `page.tsx` and `route.ts`.
 
+**Example:**
+
+```tsx
+import { getPosts } from '../../lib/posts'
+
+export default async function Posts() {
+  const posts = await getPosts()
+  return (
+    <ul>
+      {posts.map((post) => (
+        <li key={post.id}>{post.title}</li>
+      ))}
+    </ul>
+  )
+}
+```
+
 ## `app/api/`
 
 **What it is:** addresses that send back data instead of a page. Other apps, phones and services can call them.
@@ -217,6 +253,8 @@ export default function Page() {
 **Does not belong:** pages, buttons, styles or images. Next.js does not block a page here, but it confuses people.
 
 You may not need this folder. A form in your own app can save data without it, as shown in [From a click to saved data](#from-a-click-to-saved-data).
+
+**Example:** `app/api/posts/route.ts` answers at `/api/posts`, and `app/api/users/route.ts` answers at `/api/users`.
 
 ## `app/api/posts/route.ts`
 
@@ -246,6 +284,21 @@ Anyone can call this address. Check who is asking before you send private data o
 
 A component that reacts to clicks with `onClick`, or remembers something with `useState`, needs `'use client'` as its first line. Its code is sent to the browser, so people can read it.
 
+**Example:** `components/like-button.tsx`
+
+```tsx
+'use client'
+
+import { useState } from 'react'
+
+export function LikeButton() {
+  const [likes, setLikes] = useState(0)
+  return <button onClick={() => setLikes(likes + 1)}>Likes: {likes}</button>
+}
+```
+
+Use it in a page with `<LikeButton />`.
+
 ## `lib/`
 
 **What it is:** code that does work but shows nothing.
@@ -254,6 +307,18 @@ A component that reacts to clicks with `onClick`, or remembers something with `u
 
 **Does not belong:** buttons, pages or images.
 
+**Example:** `lib/posts.ts`. It keeps the posts in a list, so they are gone after a restart. Swap the list for a database later, and the pages stay the same.
+
+```ts
+type Post = { id: number; title: string }
+
+const posts: Post[] = [{ id: 1, title: 'My first post' }]
+
+export async function getPosts() {
+  return posts
+}
+```
+
 ## `public/`
 
 **What it is:** files that anyone can open.
@@ -261,6 +326,12 @@ A component that reacts to clicks with `onClick`, or remembers something with `u
 **Can contain:** images, fonts and downloads. `public/cat.png` opens at `/cat.png`, without the word `public`.
 
 **Does not belong:** passwords, private files or code. Everything here is public.
+
+**Example:** `public/cat.png` in a page:
+
+```tsx
+<img src="/cat.png" alt="A sleeping cat" />
+```
 
 ## `.env.local`
 
@@ -276,6 +347,8 @@ DATABASE_URL=your-database-address
 
 **Rule:** a name that starts with `NEXT_PUBLIC_` is sent to the browser, where anyone can read it. Never start a secret's name that way.
 
+Write one `NAME=value` on each line, with no spaces around `=`. Read it in server code with `process.env.DATABASE_URL`. Restart `npm run dev` after a change.
+
 ## `.gitignore`
 
 **What it is:** a list of files git must skip.
@@ -284,11 +357,36 @@ DATABASE_URL=your-database-address
 
 **Does not belong:** the secrets themselves. If git already saved a file, adding its name here does not remove it.
 
+**Example:**
+
+```gitignore
+node_modules/
+.next/
+.env*
+!.env.example
+```
+
+[How to write a .gitignore file](files/gitignore.md) explains `*`, `/` and `!`, the right order, and what to add for Windows, Mac and Linux.
+
 ## `next.config.ts`
 
 **What it is:** settings for Next.js. Many small apps leave it almost empty.
 
 **Does not belong:** page content or passwords.
+
+**Example:** this sends people from an old address to a new one.
+
+```ts
+import type { NextConfig } from 'next'
+
+const config: NextConfig = {
+  async redirects() {
+    return [{ source: '/blog', destination: '/posts', permanent: true }]
+  },
+}
+
+export default config
+```
 
 ## `package.json`
 
@@ -297,6 +395,20 @@ DATABASE_URL=your-database-address
 **Can contain:** package names, versions, and commands such as `npm run dev`.
 
 **Does not belong:** code, passwords or comments. `npm install` reads this file and fills `node_modules/`. Do not edit files in `node_modules/`, because your changes will be lost.
+
+**Example:**
+
+```json
+{
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  }
+}
+```
+
+[How to write a package.json file](files/package-json.md) explains every line, the commas, the version signs and which packages to pick.
 
 ## From a click to saved data
 

@@ -20,13 +20,14 @@ How to build an app in HTML and CSS: what to use, how it is structured, and how 
 
 ## Folders
 
-**Hover over a name** to see what it can contain.
+**Hover over a name** to see what it can contain. **Click it** to see an example.
 
-- [`index.html`](#what-goes-where "Can contain: the home page. Not here: styles or long scripts; give them their own files.")
-- [`about.html`](#what-goes-where "Can contain: one more page, at /about.html. Not here: a copy of all your styles.")
-- [`css/`](#what-goes-where "Can contain: files such as style.css that say how pages look. Not here: text or images.")
-- [`js/`](#what-goes-where "Can contain: JavaScript that runs in the browser. Not here: passwords; visitors can read this code.")
-- [`images/`](#what-goes-where "Can contain: pictures and icons. Not here: huge photos straight from a camera.")
+- [`index.html`](#indexhtml "Can contain: the home page. Not here: styles or long scripts; give them their own files.")
+- [`about.html`](#abouthtml "Can contain: one more page, at /about.html. Not here: a copy of all your styles.")
+- [`css/`](#css "Can contain: files such as style.css that say how pages look. Not here: text or images.")
+- [`js/`](#js "Can contain: JavaScript that runs in the browser. Not here: passwords; visitors can read this code.")
+- [`images/`](#images "Can contain: pictures and icons. Not here: huge photos straight from a camera.")
+- [`.gitignore`](../files/gitignore.md "Can contain: names of files git must skip, such as .DS_Store and Thumbs.db. Not here: the secrets themselves.")
 
 ## What goes where
 
@@ -37,6 +38,141 @@ How to build an app in HTML and CSS: what to use, how it is structured, and how 
 | `css/` | Files such as style.css that say how pages look | Text or images |
 | `js/` | JavaScript that runs in the browser | Passwords; visitors can read this code |
 | `images/` | Pictures and icons | Huge photos straight from a camera |
+| `.gitignore` | Names of files git must skip, such as .DS_Store and Thumbs.db | The secrets themselves |
+
+## Examples
+
+### `index.html`
+
+The home page.
+
+`index.html`:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My site</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav><a href="index.html">Home</a> <a href="about.html">About</a></nav>
+  <main>
+    <h1>Hello</h1>
+    <img src="images/cat.jpg" alt="A cat asleep on a chair" width="600" height="400">
+    <button id="hello" type="button">Say hello</button>
+    <p id="message" role="status"></p>
+  </main>
+  <script src="js/main.js"></script>
+</body>
+</html>
+```
+
+`<head>` holds facts about the page. `<body>` holds what people see.
+
+**Not like this:** `<h1 style="color: navy">`. Put colours in `css/style.css`, so you change them in one place.
+
+### `about.html`
+
+One more page. Copy `index.html`, then change the title and what is in `<main>`.
+
+`about.html`:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About - My site</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav><a href="index.html">Home</a> <a href="about.html">About</a></nav>
+  <main>
+    <h1>About</h1>
+    <p>I make things.</p>
+  </main>
+</body>
+</html>
+```
+
+**Not like this:** `About Me.html`. Use small letters and dashes: `about-me.html`. Then the link works everywhere.
+
+### `css/`
+
+How the pages look.
+
+- `css/style.css`: styles for every page
+- `css/print.css`: styles for printing, if you need them
+
+`css/style.css`:
+
+```css
+body {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font-family: system-ui, sans-serif;
+}
+
+nav a {
+  margin-right: 1rem;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+  }
+}
+```
+
+Each block says what to style, then how: `property: value;`. `nav a` means every link inside the menu.
+
+**Not like this:** `<style>` inside a `.css` file. That tag belongs in HTML. A `.css` file has only the rules.
+
+### `js/`
+
+What happens after a click or while someone types.
+
+- `js/main.js`: code for every page
+
+`js/main.js`:
+
+```js
+const button = document.querySelector('#hello')
+const message = document.querySelector('#message')
+
+button?.addEventListener('click', () => {
+  message.textContent = 'Hello!'
+})
+```
+
+`#hello` finds the element with `id="hello"`. The `?` means "only if this page has the button".
+
+**Not like this:** a password or key in here. Every visitor can read this file. Secrets need a server, as in the [JavaScript guide](javascript.md).
+
+### `images/`
+
+Pictures and icons.
+
+- `images/cat.jpg`: a photo
+- `images/logo.svg`: a logo that stays sharp at any size
+
+| Use | For |
+|---|---|
+| `.jpg` or `.webp` | Photos |
+| `.png` | Screenshots, or pictures with a see-through background |
+| `.svg` | Logos and icons |
+
+**Not like this:** a photo straight from the camera, 6000 pixels wide. Make it about as wide as you show it, or up to twice that for sharp screens.
 
 ## Rules and habits
 

@@ -21,16 +21,17 @@ This is for a terminal tool. **Hover over a name** to see what it does.
 
 ## Folders
 
-**Hover over a name** to see what it can contain and what does not belong there.
+**Hover over a name** to see what it can contain and what does not belong there. **Click** it to see an example.
 
-- [`src/`](#what-goes-where "Can contain: your Rust code. Not here: tests of the whole app, or passwords.")
-  - [`src/main.rs`](#what-goes-where "Can contain: the main function that starts the app. Not here: every feature in one long file.")
-  - [`src/lib.rs`](#what-goes-where "Can contain: code that main.rs and the tests can share. Not here: the main function.")
-  - [`src/posts.rs`](#what-goes-where "Can contain: one module, here posts. Load it by writing mod posts; in main.rs. Not here: code for unrelated topics.")
-- [`tests/`](#what-goes-where "Can contain: tests that use your app from the outside. Not here: code the app needs to run.")
-- [`Cargo.toml`](#what-goes-where "Can contain: the app's name, version and packages. Not here: code or passwords.")
-- [`Cargo.lock`](#what-goes-where "Can contain: the exact package versions; Cargo writes it. Not here: your own edits.")
-- [`target/`](#what-goes-where "Can contain: what Cargo builds. Not here: your own files, or anything you save in git.")
+- [`src/`](#src "Can contain: your Rust code. Not here: tests of the whole app, or passwords.")
+  - [`src/main.rs`](#srcmainrs "Can contain: the main function that starts the app. Not here: every feature in one long file.")
+  - [`src/lib.rs`](#srclibrs "Can contain: code that main.rs and the tests can share. Not here: the main function.")
+  - [`src/greeting.rs`](#srcgreetingrs "Can contain: one module, here greetings. Load it by writing pub mod greeting; in src/lib.rs. Not here: code for unrelated topics.")
+- [`tests/`](#tests "Can contain: tests that use your app from the outside. Not here: code the app needs to run.")
+- [`Cargo.toml`](#cargotoml "Can contain: the app's name, version and packages. Not here: code or passwords.")
+- [`Cargo.lock`](#cargolock "Can contain: the exact package versions; Cargo writes it. Not here: your own edits.")
+- [`target/`](#target "Can contain: what Cargo builds. Not here: your own files, or anything you save in git.")
+- [`.gitignore`](../files/gitignore.md "Can contain: names of files git must skip. Not here: the secrets themselves.")
 
 ## What goes where
 
@@ -39,11 +40,163 @@ This is for a terminal tool. **Hover over a name** to see what it does.
 | `src/` | Your Rust code | Tests of the whole app, or passwords |
 | `src/main.rs` | The main function that starts the app | Every feature in one long file |
 | `src/lib.rs` | Code that main.rs and the tests can share | The main function |
-| `src/posts.rs` | One module, here posts. Load it by writing `mod posts;` in `main.rs` | Code for unrelated topics |
+| `src/greeting.rs` | One module, here greetings. Load it by writing `pub mod greeting;` in `src/lib.rs` | Code for unrelated topics |
 | `tests/` | Tests that use your app from the outside | Code the app needs to run |
 | `Cargo.toml` | The app's name, version and packages | Code or passwords |
 | `Cargo.lock` | The exact package versions; Cargo writes it | Your own edits |
 | `target/` | What Cargo builds | Your own files, or anything you save in git |
+| `.gitignore` | Names of files git must skip | The secrets themselves |
+
+## Examples
+
+### `src/`
+
+All your Rust code. Each file is a **module**: a named group of code.
+
+- `src/main.rs`: starts the app
+- `src/lib.rs`: lists the modules
+- `src/greeting.rs`: one topic, here greetings
+- `src/files.rs`: another topic, such as reading files
+
+**Not like this:** `src/target/` or `src/test_everything.rs`. Cargo makes `target/` next to `src/`, and tests of the whole app go in `tests/`.
+
+### `src/main.rs`
+
+The first code that runs. It calls the other modules and stays short.
+
+```rust
+fn main() {
+    println!("{}", app::greeting::greet("my-app"));
+}
+```
+
+`app` is the library name set in `Cargo.toml`. `greeting` is the file, and `greet` is the function in it.
+
+**Not like this:** hundreds of lines inside `main`. Move the work to a module such as `src/greeting.rs`.
+
+### `src/lib.rs`
+
+The list of modules that `main.rs` and the tests can use.
+
+```rust
+pub mod greeting;
+```
+
+`pub` means other code may use it. The name must match the file: `greeting` loads `src/greeting.rs`.
+
+**Not like this:** `fn main()` here. It belongs in `src/main.rs`.
+
+### `src/greeting.rs`
+
+One module, for one topic.
+
+```rust
+pub fn greet(name: &str) -> String {
+    format!("Welcome to {name}")
+}
+```
+
+To add another topic, make `src/files.rs` and add `pub mod files;` to `src/lib.rs`.
+
+**Not like this:** code for greetings and files together. Give each topic its own file.
+
+### `tests/`
+
+Tests that use your app the way other code would. Every file here is run by `cargo test`.
+
+`tests/greeting.rs`:
+
+```rust
+#[test]
+fn greets_by_name() {
+    assert_eq!(app::greeting::greet("Sam"), "Welcome to Sam");
+}
+```
+
+**Not like this:** functions the app needs. The app cannot use code from `tests/`, so put them in `src/`.
+
+### `Cargo.toml`
+
+The app's name, version and packages.
+
+```toml
+[package]
+name = "my-app"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "app"
+
+[dependencies]
+```
+
+`[package]` says what the app is. `edition` picks the version of the language rules. `[dependencies]` lists packages, which Rust calls **crates**.
+
+**Add a package by command.** This is the easy way, because it finds the newest version:
+
+```sh
+cargo add clap --features derive
+```
+
+**Or type it by hand** under `[dependencies]`. The name comes first, then `=`, then the version in quotes:
+
+```toml
+[dependencies]
+anyhow = "1.0"
+clap = { version = "4.6", features = ["derive"] }
+```
+
+Use the short form when you need only a version. Use `{ }` when you also turn on extra parts, called features. Run `cargo build` to download them. To remove one, run `cargo remove clap`.
+
+| You write | You get |
+|---|---|
+| `"4.6"` or `"^4.6"` | 4.6 or newer, but not 5 |
+| `"0.8"` | 0.8.0 or newer, but not 0.9. Below 1.0, the second number counts as the big one |
+| `"~4.6"` | Only 4.6 versions |
+| `"=4.6.10"` | Exactly that version |
+
+| You need | Package |
+|---|---|
+| Options in a terminal tool | `clap` |
+| Easier errors in an app | `anyhow` |
+| Read and write JSON | `serde` with `derive`, and `serde_json` |
+| Call a web address | `reqwest` |
+| A web server | `axum` and `tokio` |
+| An SQLite database | `rusqlite` |
+| Dates and times | `chrono` |
+| Read a `.env` file | `dotenvy` |
+
+**Not like this:** `clap: "4.6"`. That is how JSON looks. TOML uses `=`, and there is no comma at the end of a line.
+
+### `Cargo.lock`
+
+The exact version of every package. Cargo writes it when you build.
+
+Save it in git for an app, so everyone builds the same thing. To get newer versions that `Cargo.toml` allows, run `cargo update`.
+
+**Not like this:** changing a version here by hand. Change `Cargo.toml`, then run `cargo build`.
+
+### `target/`
+
+Everything Cargo builds. It can grow to several gigabytes.
+
+- `target/debug/my-app`: made by `cargo build`
+- `target/release/my-app`: the fast version, made by `cargo build --release`
+
+On Windows the files end in `.exe`. You can delete the folder with `cargo clean`. The next build makes it again.
+
+**Not like this:** saving `target/` in git. Put `/target` in `.gitignore`.
+
+### Passwords and keys
+
+Read them from the environment when the app runs:
+
+```rust
+let key = std::env::var("API_KEY").expect("Set API_KEY first");
+```
+
+**Not like this:** `let key = "my-real-key";`. Anyone with the code can read it, and it can be found inside the built program too.
 
 ## Rules and habits
 

@@ -23,17 +23,18 @@ This is for a phone app. **Hover over a name** to see what it does.
 
 ## Folders
 
-**Hover over a name** to see what it can contain and what does not belong there.
+**Hover over a name** to see what it can contain and what does not belong there. **Click** it to see an example.
 
-- [`lib/`](#what-goes-where "Can contain: your Dart code. Not here: images, tests or passwords.")
-  - [`lib/main.dart`](#what-goes-where "Can contain: the main function that starts the app. Not here: every feature in one long file.")
-  - [`lib/screens/`](#what-goes-where "Can contain: one file for each full screen. Not here: code that saves data.")
-  - [`lib/widgets/`](#what-goes-where "Can contain: buttons, cards and other parts you reuse. Not here: full screens.")
-  - [`lib/services/`](#what-goes-where "Can contain: code that saves data or calls a server. Not here: buttons or screens.")
-- [`assets/`](#what-goes-where "Can contain: images and fonts; list them in pubspec.yaml. Not here: Dart code or passwords.")
-- [`test/`](#what-goes-where "Can contain: files ending in _test.dart that check your code. Not here: code the app needs to run.")
-- [`android/ and ios/`](#what-goes-where "Can contain: settings for each kind of phone. Not here: your Dart code.")
-- [`pubspec.yaml`](#what-goes-where "Can contain: the app's name, packages and list of assets. Not here: code or passwords.")
+- [`lib/`](#lib "Can contain: your Dart code. Not here: images, tests or passwords.")
+  - [`lib/main.dart`](#libmaindart "Can contain: the main function that starts the app. Not here: every feature in one long file.")
+  - [`lib/screens/`](#libscreens "Can contain: one file for each full screen. Not here: code that saves data.")
+  - [`lib/widgets/`](#libwidgets "Can contain: buttons, cards and other parts you reuse. Not here: full screens.")
+  - [`lib/services/`](#libservices "Can contain: code that saves data or calls a server. Not here: buttons or screens.")
+- [`assets/`](#assets "Can contain: images and fonts; list them in pubspec.yaml. Not here: Dart code or passwords.")
+- [`test/`](#test "Can contain: files ending in _test.dart that check your code. Not here: code the app needs to run.")
+- [`android/ and ios/`](#android-and-ios "Can contain: settings for each kind of phone. Not here: your Dart code.")
+- [`pubspec.yaml`](#pubspecyaml "Can contain: the app's name, packages and list of assets. Not here: code or passwords.")
+- [`.gitignore`](../files/gitignore.md "Can contain: names of files git must skip. Not here: the secrets themselves.")
 
 ## What goes where
 
@@ -48,6 +49,272 @@ This is for a phone app. **Hover over a name** to see what it does.
 | `test/` | Files ending in _test.dart that check your code | Code the app needs to run |
 | `android/ and ios/` | Settings for each kind of phone | Your Dart code |
 | `pubspec.yaml` | The app's name, packages and list of assets | Code or passwords |
+| `.gitignore` | Names of files git must skip | The secrets themselves |
+
+## Examples
+
+### `lib/`
+
+Your Dart code.
+
+- `lib/main.dart`: starts the app
+- `lib/screens/notes_screen.dart`: a full screen
+- `lib/widgets/note_card.dart`: a part you reuse
+- `lib/services/note_store.dart`: the notes
+
+File names use small letters and `_`.
+
+**Not like this:** `lib/logo.png`. Images go in `assets/`.
+
+### `lib/main.dart`
+
+Starts the app and shows the first screen.
+
+```dart
+import 'package:flutter/material.dart';
+
+import 'screens/notes_screen.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(title: 'My App', home: NotesScreen());
+  }
+}
+```
+
+**Not like this:** every screen in this file. Give each one its own file in `lib/screens/`.
+
+### `lib/screens/`
+
+One file for each full screen.
+
+- `notes_screen.dart`: all notes
+- `settings_screen.dart`: settings
+
+`notes_screen.dart`:
+
+```dart
+import 'package:flutter/material.dart';
+
+import '../services/note_store.dart';
+import '../widgets/note_card.dart';
+
+class NotesScreen extends StatefulWidget {
+  const NotesScreen({super.key});
+
+  @override
+  State<NotesScreen> createState() => _NotesScreenState();
+}
+
+class _NotesScreenState extends State<NotesScreen> {
+  final store = NoteStore();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Notes')),
+      body: ListView(
+        children: [for (final note in store.notes) NoteCard(text: note)],
+      ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Add note',
+        onPressed: () => setState(() => store.add('New note')),
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+```
+
+`setState` tells Flutter to draw the screen again.
+
+**Not like this:** `store.add('New note')` without `setState`. The note is added, but the screen does not change.
+
+### `lib/widgets/`
+
+Small parts that you use in more than one place.
+
+- `note_card.dart`: one note
+- `big_button.dart`: a button in your style
+
+`note_card.dart`:
+
+```dart
+import 'package:flutter/material.dart';
+
+class NoteCard extends StatelessWidget {
+  const NoteCard({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(child: ListTile(title: Text(text)));
+  }
+}
+```
+
+**Not like this:** a widget that opens the database. Give it the text it needs, as above.
+
+### `lib/services/`
+
+Code that keeps data or calls a server.
+
+- `note_store.dart`: the notes
+- `note_api.dart`: calls your server
+
+`note_store.dart`:
+
+```dart
+class NoteStore {
+  final List<String> _notes = [];
+
+  List<String> get notes => List.unmodifiable(_notes);
+
+  void add(String text) {
+    if (text.trim().isEmpty) throw ArgumentError('Write something first');
+    _notes.add(text);
+  }
+}
+```
+
+A name that starts with `_` can be used only in its own file. This store forgets the notes when the app closes. Use `sqflite` to keep them.
+
+**Not like this:** `import 'package:flutter/material.dart';` and a `Text` in here. What people see goes in `screens/` or `widgets/`.
+
+### `assets/`
+
+Images and fonts. You make this folder yourself.
+
+- `assets/images/logo.png`
+- `assets/fonts/MyFont.ttf`
+
+List the folder in `pubspec.yaml`, then use the full path:
+
+```dart
+Image.asset('assets/images/logo.png')
+```
+
+**Not like this:** adding a file and forgetting `pubspec.yaml`. The app then says `Unable to load asset`.
+
+### `test/`
+
+Files that check your code. Their names must end in `_test.dart`. Run them with `flutter test`.
+
+`test/note_store_test.dart`:
+
+```dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:myapp/services/note_store.dart';
+
+void main() {
+  test('adds a note', () {
+    final store = NoteStore();
+    store.add('Buy milk');
+    expect(store.notes, ['Buy milk']);
+  });
+}
+```
+
+`myapp` is the `name` in `pubspec.yaml`.
+
+**Not like this:** `test/notes.dart`. Without `_test`, Flutter does not run it.
+
+### `android/ and ios/`
+
+Settings for each kind of phone. `flutter create` makes them, and they belong in git.
+
+- `android/app/build.gradle.kts`: the Android app id and versions
+- `android/app/src/main/AndroidManifest.xml`: Android permissions
+- `ios/Runner/Info.plist`: the app's name on iPhone, and why it needs the camera or other things
+
+If one is missing, run `flutter create --platforms=android,ios .` in the project folder.
+
+**Not like this:** changing `build/` or `android/.gradle/`. Flutter makes those again.
+
+### `pubspec.yaml`
+
+The app's name, packages and assets.
+
+```yaml
+name: myapp
+description: A small notes app.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.7.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+```
+
+Keep the `sdk` line that `flutter create` wrote. In `1.0.0+1`, people see `1.0.0`, and `1` counts your uploads.
+
+**Spaces matter.** A line that belongs to the line above has two more spaces. Never use tabs. Put one space after `:`.
+
+**Add a package by command.** This is the easy way, because it finds the newest version:
+
+```sh
+flutter pub add http
+```
+
+**Or type it by hand** under `dependencies:`, as `http: ^1.7.0` above. Then run `flutter pub get`. Packages used only for tests go under `dev_dependencies:`, or use `flutter pub add dev:mocktail`.
+
+| You write | You get |
+|---|---|
+| `^1.7.0` | 1.7.0 or newer, but not 2 |
+| `^0.20.3` | 0.20.3 or newer, but not 0.21. Below 1.0, the second number counts as the big one |
+| `1.7.0` | Exactly that version |
+| `any` | Any version. Avoid this |
+
+| You need | Package |
+|---|---|
+| Call a server | `http` |
+| Move between many screens | `go_router` |
+| Share data between screens | `flutter_riverpod` |
+| Save data in a database | `sqflite` |
+| Save small settings | `shared_preferences` |
+| Save a login token | `flutter_secure_storage` |
+| Dates and numbers in each language | `intl` |
+| Pick a photo | `image_picker` |
+
+**Not like this:**
+
+```yaml
+dependencies:
+http: ^1.7.0
+```
+
+`http` needs two spaces in front, or it is not part of `dependencies`.
+
+### Passwords and keys
+
+**A phone app cannot keep a secret from its users.** Anyone can open the app file and read what is inside. Keep secret keys on your own server, and let the app ask the server.
+
+- **Your Android signing key and `android/key.properties`:** keep them out of git, with a backup.
+- **A user's login token:** use `flutter_secure_storage`.
+- **Values from `--dart-define`:** they are built into the app, so users can find them.
+
+**Not like this:** a `.env` file listed under `assets:`. It is shipped inside the app.
 
 ## Rules and habits
 

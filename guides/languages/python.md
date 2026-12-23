@@ -25,18 +25,20 @@ If you want logins and an admin page ready-made, use Django instead of Flask.
 
 ## Folders
 
-**Hover over a name** to see what it can contain.
+**Hover over a name** to see what it can contain. **Click it** to see an example.
 
-- [`myapp/`](#what-goes-where "Can contain: your own code; use your app's name. Not here: tests, passwords or installed packages.")
-  - [`myapp/__init__.py`](#what-goes-where "Can contain: the code that creates the app. Not here: every feature in one long file.")
-  - [`myapp/routes.py`](#what-goes-where "Can contain: which web address runs which function. Not here: long database code.")
-  - [`myapp/models.py`](#what-goes-where "Can contain: what your data looks like, such as a user or a post. Not here: HTML or web addresses.")
-  - [`myapp/templates/`](#what-goes-where "Can contain: HTML pages that Flask fills in. Not here: images, CSS or database code.")
-  - [`myapp/static/`](#what-goes-where "Can contain: images, CSS and browser JavaScript. Not here: passwords; anyone can open these files.")
-- [`tests/`](#what-goes-where "Can contain: files such as test_routes.py that check your code. Not here: code the app needs to run.")
-- [`.venv/`](#what-goes-where "Can contain: the packages installed for this project. Not here: your own code, or anything you save in git.")
-- [`pyproject.toml`](#what-goes-where "Can contain: the app's name, packages and tool settings. Not here: code or passwords.")
-- [`requirements.txt`](#what-goes-where "Can contain: the packages the server must install. Not here: code or passwords.")
+- [`myapp/`](#myapp "Can contain: your own code; use your app's name. Not here: tests, passwords or installed packages.")
+  - [`myapp/__init__.py`](#myapp__init__py "Can contain: the code that creates the app. Not here: every feature in one long file.")
+  - [`myapp/routes.py`](#myapproutespy "Can contain: which web address runs which function. Not here: long database code.")
+  - [`myapp/models.py`](#myappmodelspy "Can contain: what your data looks like, such as a user or a post. Not here: HTML or web addresses.")
+  - [`myapp/templates/`](#myapptemplates "Can contain: HTML pages that Flask fills in. Not here: images, CSS or database code.")
+  - [`myapp/static/`](#myappstatic "Can contain: images, CSS and browser JavaScript. Not here: passwords; anyone can open these files.")
+- [`tests/`](#tests "Can contain: files such as test_routes.py that check your code. Not here: code the app needs to run.")
+- [`.venv/`](#venv "Can contain: the packages installed for this project. Not here: your own code, or anything you save in git.")
+- [`pyproject.toml`](#pyprojecttoml "Can contain: the app's name, packages and tool settings. Not here: code or passwords.")
+- [`requirements.txt`](#requirementstxt "Can contain: the packages the server must install. Not here: code or passwords.")
+- [`.env`](#env "Can contain: passwords and keys for your computer. Not here: anything you put on GitHub.")
+- [`.gitignore`](../files/gitignore.md "Can contain: names of files git must skip, such as .venv and .env. Not here: the secrets themselves.")
 
 ## What goes where
 
@@ -52,6 +54,321 @@ If you want logins and an admin page ready-made, use Django instead of Flask.
 | `.venv/` | The packages installed for this project | Your own code, or anything you save in git |
 | `pyproject.toml` | The app's name, packages and tool settings | Code or passwords |
 | `requirements.txt` | The packages the server must install | Code or passwords |
+| `.env` | Passwords and keys for your computer | Anything you put on GitHub |
+| `.gitignore` | Names of files git must skip, such as .venv and .env | The secrets themselves |
+
+## Examples
+
+### `myapp/`
+
+Your own code. Python calls a folder like this a package.
+
+- `myapp/__init__.py`: creates the app
+- `myapp/routes.py`: the web addresses
+- `myapp/models.py`: your data
+- `myapp/templates/` and `myapp/static/`: the pages and their files
+
+**Not like this:** `my-app/`. A dash is not allowed in a name you import. Use `myapp` or `my_app`.
+
+### `myapp/__init__.py`
+
+Creates the app and joins its parts.
+
+`myapp/__init__.py`:
+
+```python
+from flask import Flask
+
+from .routes import pages
+
+
+def create_app():
+    app = Flask(__name__)
+    app.register_blueprint(pages)
+    return app
+```
+
+The dot in `.routes` means "from this same folder".
+
+**Not like this:** every page in this file. Put pages in `routes.py`.
+
+### `myapp/routes.py`
+
+Which address runs which function.
+
+`myapp/routes.py`:
+
+```python
+from flask import Blueprint, abort, redirect, render_template, request
+
+from .models import add_post, get_posts
+
+pages = Blueprint("pages", __name__)
+
+
+@pages.get("/")
+def home():
+    return render_template("home.html", posts=get_posts())
+
+
+@pages.post("/posts")
+def create_post():
+    title = request.form.get("title", "").strip()
+    if not title:
+        abort(400, "Write a title")
+    add_post(title)
+    return redirect("/")
+```
+
+This example lets anyone add a post. In a real app, check who is asking, and add Flask-WTF so that other sites cannot send your forms.
+
+**Not like this:** `return "<h1>" + title + "</h1>"`. Someone can send code as the title. Use a template, which makes the text safe.
+
+### `myapp/models.py`
+
+What your data looks like, and how to read and save it.
+
+`myapp/models.py`:
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Post:
+    id: int
+    title: str
+
+
+posts = [Post(1, "My first post")]
+
+
+def get_posts():
+    return posts
+
+
+def add_post(title):
+    post = Post(len(posts) + 1, title)
+    posts.append(post)
+    return post
+```
+
+This list is lost when the app restarts. A real app saves to a database in these same functions.
+
+**Not like this:** `render_template(...)` here. Return the data, and let `routes.py` choose the page.
+
+### `myapp/templates/`
+
+HTML pages with gaps that Flask fills in.
+
+- `myapp/templates/home.html`: the home page
+
+`myapp/templates/home.html`:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Posts</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>Posts</h1>
+  <ul>
+    {% for post in posts %}
+      <li>{{ post.title }}</li>
+    {% endfor %}
+  </ul>
+  <form action="/posts" method="post">
+    <label>Title <input name="title" required></label>
+    <button>Save</button>
+  </form>
+</body>
+</html>
+```
+
+`{{ }}` shows a value. `{% %}` is for loops and choices.
+
+**Not like this:** `{{ post.title | safe }}` with text that people typed. It turns the protection off.
+
+### `myapp/static/`
+
+Files the browser may download.
+
+- `myapp/static/style.css`: opens at `/static/style.css`
+- `myapp/static/logo.png`: opens at `/static/logo.png`
+
+Use them in a template like this:
+
+```html
+<img src="{{ url_for('static', filename='logo.png') }}" alt="Our logo">
+```
+
+**Not like this:** a database file or `.env` in here. Anyone can open files in this folder.
+
+### `tests/`
+
+Checks for your code. File names start with `test_`.
+
+- `tests/test_routes.py`: checks the pages
+
+`tests/test_routes.py`:
+
+```python
+import unittest
+
+from myapp import create_app
+
+
+class RoutesTest(unittest.TestCase):
+    def setUp(self):
+        self.client = create_app().test_client()
+
+    def test_home(self):
+        self.assertEqual(self.client.get("/").status_code, 200)
+
+    def test_empty_title(self):
+        response = self.client.post("/posts", data={"title": " "})
+        self.assertEqual(response.status_code, 400)
+```
+
+Run it with `python -m unittest discover tests`.
+
+**Not like this:** `routes_test_1.py`. That command only finds files that start with `test`.
+
+### `.venv/`
+
+The packages for this one project, kept apart from other projects. This command makes it:
+
+```sh
+python -m venv .venv
+```
+
+Turn it on every time you open a new terminal:
+
+| Computer | Command |
+|---|---|
+| Linux or macOS | `source .venv/bin/activate` |
+| Windows, PowerShell | `.venv\Scripts\Activate.ps1` |
+| Windows, Command Prompt | `.venv\Scripts\activate.bat` |
+
+If it breaks, delete the folder, make it again and install your packages again.
+
+**Not like this:** saving `.venv/` in git, or copying it to another computer. It only works where it was made. List it in [`.gitignore`](../files/gitignore.md).
+
+### `pyproject.toml`
+
+The name of your app and the packages it needs.
+
+`pyproject.toml`:
+
+```toml
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "myapp"
+version = "0.1.0"
+dependencies = [
+  "flask>=3",
+  "python-dotenv>=1",
+]
+
+[tool.setuptools]
+packages = ["myapp"]
+
+[tool.setuptools.package-data]
+myapp = ["templates/*", "static/*"]
+```
+
+**Add a package.** `pip install` does not change this file, so do both steps:
+
+1. Write it in `dependencies`: `"requests>=2",`. Put quotes around it and a comma after it.
+2. Run `pip install -e .` to install everything in the list.
+
+If you use the tool `uv`, `uv add requests` does both.
+
+**Version signs:**
+
+| You write | You get |
+|---|---|
+| `"flask"` | Any version |
+| `"flask>=3"` | Version 3 or newer, also 4 |
+| `"flask>=3,<4"` | Any version 3 |
+| `"flask~=3.1"` | 3.1 or newer, but not 4 |
+| `"flask==3.1.3"` | Only that one version |
+
+**Good packages to know:**
+
+| You need | Package |
+|---|---|
+| A website | `flask` |
+| An API with automatic checks | `fastapi` |
+| To call other websites | `requests` |
+| A database | `sqlalchemy` |
+| Login | `flask-login` |
+| Safe forms | `flask-wtf` |
+| Tables of data | `pandas` |
+| Tests | `pytest` |
+| To find mistakes and tidy code | `ruff` |
+
+Check the spelling on pypi.org before you install. Fake packages use names that look almost right.
+
+**Not like this:** `"flask" "requests"` without a comma. Python's tools join them into one wrong name, or refuse the file.
+
+### `requirements.txt`
+
+The exact packages for the server, one on each line. No quotes and no commas.
+
+`requirements.txt`:
+
+```
+flask==3.1.3
+gunicorn==27.0.1
+python-dotenv==1.2.4
+```
+
+Those were the newest versions in December 2026. To make the file from what you have installed:
+
+```sh
+pip freeze > requirements.txt
+```
+
+To install from it:
+
+```sh
+pip install -r requirements.txt
+```
+
+**Not like this:** `"flask==3.1.3",`. Quotes and commas belong in `pyproject.toml`.
+
+### `.env`
+
+Secrets for your computer. One `NAME=value` on each line.
+
+`.env`:
+
+```
+SECRET_KEY=your-long-random-text
+DATABASE_URL=your-database-address
+```
+
+The command `flask run` reads this file by itself when `python-dotenv` is installed. Then use it in your code:
+
+```python
+import os
+
+secret = os.environ["SECRET_KEY"]
+```
+
+The square brackets stop the app with an error when the name is missing. That is better than running without it.
+
+[`.gitignore`](../files/gitignore.md) must list this file. On your host, type the same names in its settings page.
+
+**Not like this:** `SECRET_KEY = "abc123"` in `routes.py`. It ends up in git, where others can find it.
 
 ## Rules and habits
 

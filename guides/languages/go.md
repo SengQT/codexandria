@@ -21,15 +21,16 @@ For a web server: **Hover over a name** to see what you write with it.
 
 ## Folders
 
-**Hover over a name** to see what it can contain.
+**Hover over a name** to see what it can contain. **Click it** to see an example.
 
-- [`cmd/`](#what-goes-where "Can contain: one folder for each program you can run. Not here: code that several programs share.")
-  - [`cmd/myapp/main.go`](#what-goes-where "Can contain: package main and the main function that starts the app. Not here: every feature in one long file.")
-- [`internal/`](#what-goes-where "Can contain: code only this project may import. Not here: code you want other projects to use.")
-  - [`internal/posts/posts.go`](#what-goes-where "Can contain: the code for one topic, here posts. Not here: code for unrelated topics.")
-  - [`internal/posts/posts_test.go`](#what-goes-where "Can contain: tests for posts.go, right next to it. Not here: code the app needs to run.")
-- [`go.mod`](#what-goes-where "Can contain: the module name, Go version and packages. Not here: code or passwords.")
-- [`go.sum`](#what-goes-where "Can contain: checks that packages have not changed; Go writes it. Not here: your own edits.")
+- [`cmd/`](#cmd "Can contain: one folder for each program you can run. Not here: code that several programs share.")
+  - [`cmd/myapp/main.go`](#cmdmyappmaingo "Can contain: package main and the main function that starts the app. Not here: every feature in one long file.")
+- [`internal/`](#internal "Can contain: code only this project may import. Not here: code you want other projects to use.")
+  - [`internal/greeting/greeting.go`](#internalgreetinggreetinggo "Can contain: the code for one topic, here greetings. Not here: code for unrelated topics.")
+  - [`internal/greeting/greeting_test.go`](#internalgreetinggreeting_testgo "Can contain: tests for greeting.go, right next to it. Not here: code the app needs to run.")
+- [`go.mod`](#gomod "Can contain: the module name, Go version and packages. Not here: code or passwords.")
+- [`go.sum`](#gosum "Can contain: checks that packages have not changed; Go writes it. Not here: your own edits.")
+- [`.gitignore`](../files/gitignore.md "Can contain: names of files git must skip, such as .env and built programs. Not here: the secrets themselves. Click for examples.")
 
 ## What goes where
 
@@ -38,10 +39,145 @@ For a web server: **Hover over a name** to see what you write with it.
 | `cmd/` | One folder for each program you can run | Code that several programs share |
 | `cmd/myapp/main.go` | Package main and the main function that starts the app | Every feature in one long file |
 | `internal/` | Code only this project may import | Code you want other projects to use |
-| `internal/posts/posts.go` | The code for one topic, here posts | Code for unrelated topics |
-| `internal/posts/posts_test.go` | Tests for posts.go, right next to it | Code the app needs to run |
+| `internal/greeting/greeting.go` | The code for one topic, here greetings | Code for unrelated topics |
+| `internal/greeting/greeting_test.go` | Tests for greeting.go, right next to it | Code the app needs to run |
 | `go.mod` | The module name, Go version and packages | Code or passwords |
 | `go.sum` | Checks that packages have not changed; Go writes it | Your own edits |
+| `.gitignore` | Names of files git must skip, such as `.env` and built programs | The secrets themselves |
+
+## Examples
+
+These examples fit together, and they are the files that **Create an app** makes. The app is called `myapp`.
+
+### `cmd/`
+
+One folder for each program.
+
+- `cmd/myapp/main.go` starts the app.
+- `cmd/cleanup/main.go` could be a second program that deletes old files.
+
+Run one with `go run ./cmd/myapp`.
+
+**Not like this:** `cmd/helpers.go`. Code that programs share goes in `internal/`.
+
+### `cmd/myapp/main.go`
+
+The start of the program. It must have `package main` and `func main()`.
+
+```go
+package main
+
+import (
+	"fmt"
+
+	"example.com/myapp/internal/greeting"
+)
+
+func main() {
+	fmt.Println(greeting.For("myapp"))
+}
+```
+
+The import is the module name from `go.mod`, then the folder.
+
+**Not like this:** `import "./internal/greeting"`. Go does not allow it in a module. Write the full name.
+
+### `internal/`
+
+Your own packages, one folder for each topic. Go stops other projects from importing them.
+
+- `internal/greeting/` makes the welcome text.
+- `internal/posts/` could read and save posts.
+
+**Not like this:** `internal/utils/` with everything in it. Name a folder after its topic, such as `dates` or `prices`.
+
+### `internal/greeting/greeting.go`
+
+The code for one topic. Every file in a folder has the same `package` line.
+
+```go
+package greeting
+
+func For(name string) string {
+	return "Welcome to " + name
+}
+```
+
+A name that starts with a capital letter, such as `For`, can be used from other packages. A small letter keeps it private.
+
+**Not like this:** `func for_name()` and then `greeting.for_name()` in `main.go`. It starts with a small letter, so `main.go` cannot use it.
+
+### `internal/greeting/greeting_test.go`
+
+Tests for the file next to it. The file name must end in `_test.go` and each test starts with `Test`.
+
+```go
+package greeting
+
+import "testing"
+
+func TestFor(t *testing.T) {
+	if got := For("Sam"); got != "Welcome to Sam" {
+		t.Fatalf("got %q", got)
+	}
+}
+```
+
+Run all tests with `go test ./...`. The three dots mean "this folder and everything inside it".
+
+**Not like this:** a file called `test_greeting.go`. Go does not see it as a test. Call it `greeting_test.go`.
+
+### `go.mod`
+
+The module name, Go version and packages. The easy way to add a package is a command:
+
+```sh
+go get github.com/google/uuid
+```
+
+By hand, add the `require` line, use the package in your code and then run `go mod tidy`:
+
+```
+module example.com/myapp
+
+go 1.22
+
+require github.com/google/uuid v1.6.0
+```
+
+`go mod tidy` also removes packages you do not use.
+
+| You see | Means |
+|---|---|
+| `v1.6.0` | This version or a newer v1 that another package needs. Go does not update it by itself |
+| `v0.62.0` | Starts with 0, so big changes can still happen |
+| `/v5` at the end of a name | Version 5. From 2 up, the number is part of the name |
+| `// indirect` | Another package needs it, not your own code |
+| `@latest` in a command | The newest version, as in `go get github.com/google/uuid@latest` |
+
+| You need | Package |
+|---|---|
+| Web pages, JSON and tests | Nothing. Go has them built in |
+| Unique ids | `github.com/google/uuid` |
+| Commands with options, such as `myapp add --all` | `github.com/spf13/cobra` |
+| PostgreSQL | `github.com/jackc/pgx/v5` |
+| SQLite | `modernc.org/sqlite` |
+| Safe passwords | `golang.org/x/crypto/bcrypt` |
+| Reading a `.env` file | `github.com/joho/godotenv` |
+
+Go does not read `.env` by itself. Without a package, use `os.Getenv("WEATHER_KEY")` and set the value in the terminal. The `.gitignore` from **Create an app** already lists `.env`.
+
+**Not like this:** `github.com/jackc/pgx v5.13.0`. The `/v5` is missing from the name, so Go refuses it.
+
+### `go.sum`
+
+Go writes this file when you add your first package. It has a code for each package, so a changed download is noticed. Save it in git. If lines are missing, run:
+
+```sh
+go mod tidy
+```
+
+**Not like this:** deleting `go.sum` to make a security error go away. The error may mean that a package was changed. Check the package name and version first.
 
 ## Rules and habits
 

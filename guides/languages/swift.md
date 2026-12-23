@@ -22,16 +22,17 @@ This is for an iPhone app. **Hover over a name** to see what it does.
 
 ## Folders
 
-**Hover over a name** to see what it can contain and what does not belong there.
+**Hover over a name** to see what it can contain and what does not belong there. **Click** it to see an example.
 
-- [`MyApp/`](#what-goes-where "Can contain: your Swift code and images. Not here: tests or passwords.")
-  - [`MyApp/MyAppApp.swift`](#what-goes-where "Can contain: the code marked @main that starts the app. Not here: features; keep it short.")
-  - [`MyApp/Views/`](#what-goes-where "Can contain: screens and parts of screens. Not here: code that saves data.")
-  - [`MyApp/Models/`](#what-goes-where "Can contain: your data, such as User or Post. Not here: buttons or screens.")
-  - [`MyApp/Services/`](#what-goes-where "Can contain: code that saves data or calls a server. Not here: buttons or screens.")
-  - [`MyApp/Assets.xcassets`](#what-goes-where "Can contain: images, colours and the app icon. Not here: Swift code.")
-- [`MyAppTests/`](#what-goes-where "Can contain: code that checks your code. Not here: code the app needs to run.")
-- [`MyApp.xcodeproj`](#what-goes-where "Can contain: project settings; Xcode writes it. Not here: your own edits by hand.")
+- [`MyApp/`](#myapp "Can contain: your Swift code and images. Not here: tests or passwords.")
+  - [`MyApp/MyAppApp.swift`](#myappmyappappswift "Can contain: the code marked @main that starts the app. Not here: features; keep it short.")
+  - [`MyApp/Views/`](#myappviews "Can contain: screens and parts of screens. Not here: code that saves data.")
+  - [`MyApp/Models/`](#myappmodels "Can contain: your data, such as User or Post. Not here: buttons or screens.")
+  - [`MyApp/Services/`](#myappservices "Can contain: code that saves data or calls a server. Not here: buttons or screens.")
+  - [`MyApp/Assets.xcassets`](#myappassetsxcassets "Can contain: images, colours and the app icon. Not here: Swift code.")
+- [`MyAppTests/`](#myapptests "Can contain: code that checks your code. Not here: code the app needs to run.")
+- [`MyApp.xcodeproj`](#myappxcodeproj "Can contain: project settings; Xcode writes it. Not here: your own edits by hand.")
+- [`.gitignore`](../files/gitignore.md "Can contain: names of files git must skip. Not here: the secrets themselves.")
 
 ## What goes where
 
@@ -45,6 +46,218 @@ This is for an iPhone app. **Hover over a name** to see what it does.
 | `MyApp/Assets.xcassets` | Images, colours and the app icon | Swift code |
 | `MyAppTests/` | Code that checks your code | Code the app needs to run |
 | `MyApp.xcodeproj` | Project settings; Xcode writes it | Your own edits by hand |
+| `.gitignore` | Names of files git must skip | The secrets themselves |
+
+## Examples
+
+### `MyApp/`
+
+Your Swift code and images.
+
+- `MyAppApp.swift`: starts the app
+- `Views/NotesView.swift`: a screen
+- `Models/Note.swift`: what a note is
+- `Services/NoteStore.swift`: keeps the notes
+
+In new Xcode projects, a file you put in this folder joins the app by itself.
+
+**Not like this:** test files in here. They go in `MyAppTests/`.
+
+### `MyApp/MyAppApp.swift`
+
+Starts the app and shows the first screen.
+
+```swift
+import SwiftUI
+
+@main
+struct MyAppApp: App {
+    @State private var store = NoteStore()
+
+    var body: some Scene {
+        WindowGroup {
+            NotesView(store: store)
+        }
+    }
+}
+```
+
+An app has only one `@main`.
+
+**Not like this:** lists and buttons in this file. Put them in `Views/`.
+
+### `MyApp/Views/`
+
+What people see.
+
+- `NotesView.swift`: the screen with all notes
+- `NoteRow.swift`: one note, used many times
+
+`NotesView.swift`:
+
+```swift
+import SwiftUI
+
+struct NotesView: View {
+    let store: NoteStore
+    @State private var text = ""
+
+    var body: some View {
+        List {
+            HStack {
+                TextField("New note", text: $text)
+                Button("Add") {
+                    store.add(text)
+                    text = ""
+                }
+                .disabled(text.isEmpty)
+            }
+            ForEach(store.notes) { note in
+                Text(note.text)
+            }
+        }
+    }
+}
+
+#Preview {
+    NotesView(store: NoteStore())
+}
+```
+
+`#Preview` shows the screen inside Xcode.
+
+**Not like this:** code that calls a server inside `body`. Put it in `Services/` and call it from the view.
+
+### `MyApp/Models/`
+
+What your data looks like.
+
+- `Note.swift`: one note
+- `User.swift`: one user
+
+`Note.swift`:
+
+```swift
+import Foundation
+
+struct Note: Identifiable {
+    let id = UUID()
+    let text: String
+}
+```
+
+`Identifiable` gives each note its own `id`, so a list can tell two notes apart.
+
+**Not like this:** `import SwiftUI` and a `Button` in here. Those go in `Views/`.
+
+### `MyApp/Services/`
+
+Code that keeps data or calls a server.
+
+- `NoteStore.swift`: the notes
+- `NoteAPI.swift`: calls your server
+
+`NoteStore.swift`:
+
+```swift
+import Observation
+
+@Observable
+final class NoteStore {
+    private(set) var notes: [Note] = []
+
+    func add(_ text: String) {
+        notes.append(Note(text: text))
+    }
+}
+```
+
+`@Observable` updates the screen when `notes` changes. It needs iOS 17 or later. This store forgets the notes when the app closes. Use SwiftData to keep them.
+
+**Not like this:** a `Text` or a colour in here. Those go in `Views/`.
+
+### `MyApp/Assets.xcassets`
+
+Images, colours and the app icon. Click it in Xcode and drag files in.
+
+- `AppIcon`: the app icon
+- `AccentColor`: the main colour of buttons
+- `Logo`: an image you added
+
+Use an image by its name, without `.png`:
+
+```swift
+Image("Logo")
+```
+
+**Not like this:** `Image("Logo.png")`. The name in Xcode is `Logo`, so nothing shows.
+
+### `MyAppTests/`
+
+Code that checks your code. Press Command-U to run it.
+
+`NoteStoreTests.swift`:
+
+```swift
+import Testing
+@testable import MyApp
+
+@MainActor
+struct NoteStoreTests {
+    @Test func addsANote() {
+        let store = NoteStore()
+        store.add("Buy milk")
+        #expect(store.notes.first?.text == "Buy milk")
+    }
+}
+```
+
+**Not like this:** a function the app needs. The app cannot use code from the tests, so put it in `MyApp/`.
+
+### `MyApp.xcodeproj`
+
+The project settings. Open this to open the project. Xcode writes it, and it belongs in git.
+
+**Add a package by menu:**
+
+1. Choose **File > Add Package Dependencies**.
+2. Paste the package's web address, such as `https://github.com/groue/GRDB.swift`.
+3. Pick a version rule and press **Add Package**.
+4. Write `import GRDB` at the top of the file that uses it.
+
+| Version rule | You get |
+|---|---|
+| Up to Next Major Version | New features and fixes, but not the next big version. Choose this one |
+| Up to Next Minor Version | Mostly fixes |
+| Exact Version | Only that version |
+| Branch | The newest code, which can break at any time |
+
+A project without Xcode's project file, such as a server, lists packages by hand in `Package.swift`. The address comes first, then the version:
+
+```swift
+.package(url: "https://github.com/groue/GRDB.swift", from: "7.12.1")
+```
+
+`from:` means that version or newer, but not the next big one.
+
+| You need | Use |
+|---|---|
+| Save data | SwiftData, which is built in |
+| Save data with SQL | `groue/GRDB.swift` |
+| Call a server | `URLSession`, which is built in |
+| Load images from the web and keep copies | `onevcat/Kingfisher` |
+| Test how a screen looks | `pointfreeco/swift-snapshot-testing` |
+
+**Not like this:** editing `project.pbxproj` inside it by hand. One wrong character can stop the project from opening.
+
+### Passwords and keys
+
+**A phone app cannot keep a secret from its users.** Anyone can take the app apart and read what is inside. Keep secret keys on your own server, and let the app ask the server.
+
+- **A user's login token:** save it in the Keychain, which is built in and encrypted.
+- **Settings such as a theme:** `UserDefaults` is fine. It is not a safe place for passwords.
+
+**Not like this:** `let apiSecret = "..."` in a Swift file, or a secret in `Info.plist`.
 
 ## Rules and habits
 

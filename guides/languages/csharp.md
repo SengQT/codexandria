@@ -23,16 +23,17 @@ For a web app: **Hover over a name** to see what you write with it.
 
 ## Folders
 
-**Hover over a name** to see what it can contain.
+**Hover over a name** to see what it can contain. **Click it** to see an example.
 
-- [`Program.cs`](#what-goes-where "Can contain: the code that starts the app and sets it up. Not here: every feature in one long file.")
-- [`Pages/`](#what-goes-where "Can contain: Razor pages: .cshtml for the screen and .cshtml.cs for its code. Not here: long database code.")
-- [`Models/`](#what-goes-where "Can contain: classes for your data, such as User or Post. Not here: HTML.")
-- [`Services/`](#what-goes-where "Can contain: the rules and real work of the app. Not here: HTML or styles.")
-- [`wwwroot/`](#what-goes-where "Can contain: images, CSS and JavaScript that anyone may download. Not here: passwords or C# code.")
-- [`appsettings.json`](#what-goes-where "Can contain: settings such as how much to log. Not here: real passwords.")
-- [`MyApp.csproj`](#what-goes-where "Can contain: the .NET version and package names. Not here: app code or passwords.")
-- [`bin/ and obj/`](#what-goes-where "Can contain: what the build makes. Not here: your own files, or anything you save in git.")
+- [`Program.cs`](#programcs "Can contain: the code that starts the app and sets it up. Not here: every feature in one long file.")
+- [`Pages/`](#pages "Can contain: Razor pages: .cshtml for the screen and .cshtml.cs for its code. Not here: long database code.")
+- [`Models/`](#models "Can contain: classes for your data, such as User or Post. Not here: HTML.")
+- [`Services/`](#services "Can contain: the rules and real work of the app. Not here: HTML or styles.")
+- [`wwwroot/`](#wwwroot "Can contain: images, CSS and JavaScript that anyone may download. Not here: passwords or C# code.")
+- [`appsettings.json`](#appsettingsjson "Can contain: settings such as how much to log. Not here: real passwords.")
+- [`MyApp.csproj`](#myappcsproj "Can contain: the .NET version and package names. Not here: app code or passwords.")
+- [`bin/ and obj/`](#bin-and-obj "Can contain: what the build makes. Not here: your own files, or anything you save in git.")
+- [`.gitignore`](../files/gitignore.md "Can contain: names of files git must skip, such as bin/ and obj/. Not here: the secrets themselves. Click for examples.")
 
 ## What goes where
 
@@ -46,6 +47,233 @@ For a web app: **Hover over a name** to see what you write with it.
 | `appsettings.json` | Settings such as how much to log | Real passwords |
 | `MyApp.csproj` | The .NET version and package names | App code or passwords |
 | `bin/ and obj/` | What the build makes | Your own files, or anything you save in git |
+| `.gitignore` | Names of files git must skip, such as `bin/` and `obj/` | The secrets themselves |
+
+## Examples
+
+These examples fit together. They make a page at `/Posts` that shows posts and saves new ones. They keep the posts in memory, so the posts are gone after a restart.
+
+### `Program.cs`
+
+The start of the app.
+
+```csharp
+using MyApp.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddRazorPages();
+builder.Services.AddSingleton<PostService>();
+
+var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Error");
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.MapStaticAssets();
+app.MapRazorPages();
+app.Run();
+```
+
+`AddSingleton` makes one `PostService` and gives it to every page that asks.
+
+**Not like this:** the rules for posts written in `Program.cs`. They go in `Services/`.
+
+### `Pages/`
+
+Each page has two files. The address is the file name, so `Pages/Posts.cshtml` opens at `/Posts`.
+
+`Pages/Posts.cshtml` is what people see:
+
+```cshtml
+@page
+@model MyApp.Pages.PostsModel
+
+<h1>Posts</h1>
+@foreach (var post in Model.Posts)
+{
+    <p>@post.Title</p>
+}
+
+<form method="post">
+    <label asp-for="Title"></label>
+    <input asp-for="Title">
+    <span asp-validation-for="Title"></span>
+    <button>Save</button>
+</form>
+```
+
+`Pages/Posts.cshtml.cs` is its code:
+
+```csharp
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using MyApp.Models;
+using MyApp.Services;
+
+namespace MyApp.Pages;
+
+public class PostsModel(PostService service) : PageModel
+{
+    public IReadOnlyList<Post> Posts => service.All();
+
+    [BindProperty, Required, StringLength(100)]
+    public string Title { get; set; } = "";
+
+    public IActionResult OnPost()
+    {
+        if (!ModelState.IsValid) return Page();
+        service.Add(Title);
+        return RedirectToPage();
+    }
+}
+```
+
+As written, anyone can add a post. Add a login before a real launch.
+
+**Not like this:** `@Html.Raw(post.Title)`. It lets a visitor's text run as code on your page. Write `@post.Title`.
+
+### `Models/`
+
+Classes for your data.
+
+`Models/Post.cs`:
+
+```csharp
+namespace MyApp.Models;
+
+public record Post(string Title, DateTime CreatedAt);
+```
+
+**Not like this:** `public string Html => $"<p>{Title}</p>";` in a model. HTML goes in `Pages/`.
+
+### `Services/`
+
+The rules and real work of the app.
+
+`Services/PostService.cs`:
+
+```csharp
+using System.Collections.Concurrent;
+using MyApp.Models;
+
+namespace MyApp.Services;
+
+public class PostService
+{
+    private readonly ConcurrentQueue<Post> posts = new();
+
+    public IReadOnlyList<Post> All() => posts.ToArray();
+
+    public void Add(string title) => posts.Enqueue(new Post(title.Trim(), DateTime.UtcNow));
+}
+```
+
+To keep posts after a restart, change this class to use a database, with a package from the [`MyApp.csproj`](#myappcsproj) table.
+
+**Not like this:** `new PostService()` inside a page. Each page would get its own empty list. Ask for it in the class, as `PostsModel` does.
+
+### `wwwroot/`
+
+Files that visitors can open directly.
+
+- `wwwroot/css/site.css` opens at `/css/site.css`.
+- `wwwroot/js/site.js` runs in the browser.
+- `wwwroot/images/cat.png` opens at `/images/cat.png`.
+
+In a page, write `<img src="~/images/cat.png" alt="A cat">`. The `~/` means `wwwroot`.
+
+**Not like this:** `wwwroot/users.db`. Anyone could download it.
+
+### `appsettings.json`
+
+Settings that are safe to share.
+
+```json
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information"
+    }
+  },
+  "Weather": {
+    "City": "London"
+  }
+}
+```
+
+Read a value with `builder.Configuration["Weather:City"]` in `Program.cs`. The `:` means "inside".
+
+Keep secrets outside the project folder. On your computer:
+
+```sh
+dotnet user-secrets init
+dotnet user-secrets set "Weather:Key" "your-key"
+```
+
+Your code reads `builder.Configuration["Weather:Key"]` in the same way. On the live site, set an environment variable called `Weather__Key`, with two underscores. If you do make a settings file with secrets, list it in `.gitignore`.
+
+**Not like this:** `"Key": "abc123"` in `appsettings.json`. This file goes into git, so everyone with the code can read it.
+
+### `MyApp.csproj`
+
+The .NET version and packages. The easy way to add a package is a command:
+
+```sh
+dotnet add package Microsoft.EntityFrameworkCore.Sqlite --version "10.*"
+```
+
+By hand, add a line and then run `dotnet restore`:
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.*" />
+  </ItemGroup>
+
+</Project>
+```
+
+| Sign | Means |
+|---|---|
+| `10.0.4` | This version. A newer one is used only if another package needs it |
+| `10.*` | The newest version that starts with 10 |
+| `[10.0.4]` | Exactly this one |
+
+Packages from Microsoft that belong to .NET should start with the same number as your .NET. With `net10.0`, use `10.*`. Version 11 needs .NET 11.
+
+| You need | Package |
+|---|---|
+| A small database in one file | `Microsoft.EntityFrameworkCore.Sqlite` |
+| Commands that create tables | `Microsoft.EntityFrameworkCore.Design` |
+| PostgreSQL | `Npgsql.EntityFrameworkCore.PostgreSQL` |
+| Logins | `Microsoft.AspNetCore.Identity.EntityFrameworkCore` |
+| Better logs | `Serilog.AspNetCore` |
+| Sending email | `MailKit` |
+| Reading CSV files | `CsvHelper` |
+
+**Not like this:** version 11 of an Entity Framework package in a `net10.0` app. The install fails. Use `10.*`.
+
+### `bin/ and obj/`
+
+`dotnet build` makes both folders. `bin/` has the finished app and `obj/` has parts the build uses. Do not save them in git. If a build acts strangely, delete both and run:
+
+```sh
+dotnet build
+```
+
+**Not like this:** changing a settings file inside `bin/`. The next build can replace it. Change the one next to `Program.cs`.
 
 ## Rules and habits
 

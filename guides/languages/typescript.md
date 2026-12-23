@@ -26,21 +26,21 @@ What each part looks like in code: [the stack](../structure-a-web-app.md#the-sta
 
 ## Folders
 
-**Hover over a name** to see what it can contain.
+**Hover over a name** to see what it can contain. **Click it** to see an example.
 
-- [`app/`](#what-goes-where "Can contain: pages, layouts, and folders that become web addresses. Not here: secrets, or images you want to link to directly.")
-  - [`app/layout.tsx`](#what-goes-where "Can contain: the html and body tags, and the menu, header and footer shared by every page. Not here: content for only one page.")
-  - [`app/page.tsx`](#what-goes-where "Can contain: what people see on the home page. Not here: database code, or parts you reuse on other pages.")
-  - [`app/posts/page.tsx`](#what-goes-where "Can contain: the page people see at /posts. Not here: a route.ts file next to it. Next.js does not allow both in one folder.")
-  - [`app/api/`](#what-goes-where "Can contain: folders with a route.ts file, which answer requests with data. Not here: pages, buttons, styles or images.")
-    - [`app/api/posts/route.ts`](#what-goes-where "Can contain: functions named GET, POST, PUT, PATCH or DELETE. Not here: anything people look at, or a page.tsx file next to it.")
-- [`components/`](#what-goes-where "Can contain: buttons, cards, forms and menus that you use in more than one place. Not here: whole pages, database code or passwords.")
-- [`lib/`](#what-goes-where "Can contain: code with no screen, such as reading and saving data, dates and login checks. Not here: buttons, pages or images.")
-- [`public/`](#what-goes-where "Can contain: images, fonts and files that anyone may download. Not here: passwords, private files or code.")
-- [`.env.local`](#what-goes-where "Can contain: passwords, keys and the database address for your computer. Not here: anything you would put on GitHub. Never share this file.")
-- [`.gitignore`](#what-goes-where "Can contain: names of files git must skip, such as node_modules and .env files. Not here: the secrets themselves.")
-- [`next.config.ts`](#what-goes-where "Can contain: settings for Next.js. Not here: page content or passwords.")
-- [`package.json`](#what-goes-where "Can contain: the packages your app needs and its commands, such as npm run dev. Not here: code, comments or passwords.")
+- [`app/`](#app "Can contain: pages, layouts, and folders that become web addresses. Not here: secrets, or images you want to link to directly.")
+  - [`app/layout.tsx`](#applayouttsx "Can contain: the html and body tags, and the menu, header and footer shared by every page. Not here: content for only one page.")
+  - [`app/page.tsx`](#apppagetsx "Can contain: what people see on the home page. Not here: database code, or parts you reuse on other pages.")
+  - [`app/posts/page.tsx`](#apppostspagetsx "Can contain: the page people see at /posts. Not here: a route.ts file next to it. Next.js does not allow both in one folder.")
+  - [`app/api/`](#appapi "Can contain: folders with a route.ts file, which answer requests with data. Not here: pages, buttons, styles or images.")
+    - [`app/api/posts/route.ts`](#appapipostsroutets "Can contain: functions named GET, POST, PUT, PATCH or DELETE. Not here: anything people look at, or a page.tsx file next to it.")
+- [`components/`](#components "Can contain: buttons, cards, forms and menus that you use in more than one place. Not here: whole pages, database code or passwords.")
+- [`lib/`](#lib "Can contain: code with no screen, such as reading and saving data, dates and login checks. Not here: buttons, pages or images.")
+- [`public/`](#public "Can contain: images, fonts and files that anyone may download. Not here: passwords, private files or code.")
+- [`.env.local`](#envlocal "Can contain: passwords, keys and the database address for your computer. Not here: anything you would put on GitHub. Never share this file.")
+- [`.gitignore`](../files/gitignore.md "Can contain: names of files git must skip, such as node_modules and .env files. Not here: the secrets themselves.")
+- [`next.config.ts`](#nextconfigts "Can contain: settings for Next.js. Not here: page content or passwords.")
+- [`package.json`](../files/package-json.md "Can contain: the packages your app needs and its commands, such as npm run dev. Not here: code, comments or passwords.")
 
 ## What goes where
 
@@ -59,6 +59,246 @@ What each part looks like in code: [the stack](../structure-a-web-app.md#the-sta
 | `.gitignore` | Names of files git must skip, such as node_modules and .env files | The secrets themselves |
 | `next.config.ts` | Settings for Next.js | Page content or passwords |
 | `package.json` | The packages your app needs and its commands, such as npm run dev | Code, comments or passwords |
+
+## Examples
+
+### `app/`
+
+Your pages. A folder name becomes part of the web address.
+
+- `app/page.tsx`: the page at `/`
+- `app/posts/page.tsx`: the page at `/posts`
+- `app/posts/[id]/page.tsx`: one page for each post, such as `/posts/7`
+- `app/globals.css`: styles for every page
+
+**Not like this:** `app/posts.tsx`. It makes no page. Use a folder with a `page.tsx` in it: `app/posts/page.tsx`.
+
+### `app/layout.tsx`
+
+The frame around every page. `{children}` is where the page goes.
+
+`app/layout.tsx`:
+
+```tsx
+import type { ReactNode } from 'react'
+import './globals.css'
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <nav>
+          <a href="/">Home</a> <a href="/posts">Posts</a>
+        </nav>
+        {children}
+      </body>
+    </html>
+  )
+}
+```
+
+**Not like this:** a page title such as `<h1>All posts</h1>` here. It would show on every page. Put it in that page's `page.tsx`.
+
+### `app/page.tsx`
+
+The home page.
+
+`app/page.tsx`:
+
+```tsx
+import { Counter } from '../components/counter'
+
+export default function Page() {
+  return (
+    <main>
+      <h1>Welcome</h1>
+      <Counter />
+    </main>
+  )
+}
+```
+
+**Not like this:** `export function Page()`. Next.js needs `export default` in a `page.tsx`.
+
+### `app/posts/page.tsx`
+
+The page at `/posts`. It runs on the server, so it can ask `lib/` for data directly.
+
+`app/posts/page.tsx`:
+
+```tsx
+import { getPosts } from '../../lib/posts'
+
+export default async function Page() {
+  const posts = await getPosts()
+  return (
+    <main>
+      <h1>Posts</h1>
+      <ul>
+        {posts.map((post) => (
+          <li key={post.id}>{post.title}</li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+```
+
+`npm run build` saves a page like this once. If the list must be fresh on every visit, add this line under the `import`:
+
+```tsx
+export const dynamic = 'force-dynamic'
+```
+
+**Not like this:** `onClick` or `useState` in this file. They need the browser. Put that part in `components/`, in a file that starts with `'use client'`.
+
+### `app/api/`
+
+Addresses that answer with data, not a page.
+
+- `app/api/posts/route.ts`: answers `/api/posts`
+- `app/api/posts/[id]/route.ts`: answers `/api/posts/7`
+
+**Not like this:** `app/api/posts.ts`. Next.js ignores it. The file must be called `route.ts`, inside a folder.
+
+### `app/api/posts/route.ts`
+
+Answers requests to `/api/posts`. The function name is the kind of request.
+
+`app/api/posts/route.ts`:
+
+```ts
+import { addPost, getPosts } from '../../../lib/posts'
+
+export async function GET() {
+  return Response.json(await getPosts())
+}
+
+export async function POST(request: Request) {
+  const body = await request.json().catch(() => null)
+  const title = typeof body?.title === 'string' ? body.title.trim() : ''
+  if (!title) {
+    return Response.json({ error: 'Write a title' }, { status: 400 })
+  }
+  return Response.json(await addPost(title), { status: 201 })
+}
+```
+
+This example lets anyone add a post. In a real app, check who is asking first.
+
+**Not like this:** `export default function handler()`. That is the old way. Use a function named `GET` or `POST`.
+
+### `components/`
+
+Parts of the screen that you reuse.
+
+- `components/counter.tsx`: a button that counts clicks
+- `components/post-form.tsx`: a form
+- `components/menu.tsx`: the menu
+
+`components/counter.tsx`:
+
+```tsx
+'use client'
+
+import { useState } from 'react'
+
+export function Counter() {
+  const [count, setCount] = useState(0)
+  return <button onClick={() => setCount(count + 1)}>Clicked {count} times</button>
+}
+```
+
+`'use client'` must be the first line. Only parts that react to clicks or typing need it.
+
+**Not like this:** reading a password or the database in a `'use client'` file. Its code goes to the browser. Put that in `lib/`.
+
+### `lib/`
+
+Code that does work but shows nothing.
+
+- `lib/posts.ts`: reads and saves posts
+- `lib/dates.ts`: changes how dates look
+- `lib/user.ts`: checks who is logged in
+
+`lib/posts.ts`:
+
+```ts
+export type Post = { id: number; title: string }
+
+const posts: Post[] = [{ id: 1, title: 'My first post' }]
+
+export async function getPosts() {
+  return posts
+}
+
+export async function addPost(title: string) {
+  const post = { id: posts.length + 1, title }
+  posts.push(post)
+  return post
+}
+```
+
+This list is lost when the app restarts. A real app saves to a database in these same functions.
+
+**Not like this:** `return <p>{title}</p>` in `lib/`. Things people see go in `components/`.
+
+### `public/`
+
+Files anyone can open. Leave out the word `public` in the address.
+
+- `public/logo.png`: opens at `/logo.png`
+- `public/robots.txt`: opens at `/robots.txt`
+
+```tsx
+<img src="/logo.png" alt="Our logo" />
+```
+
+**Not like this:** `src="/public/logo.png"`. It is not found.
+
+### `.env.local`
+
+Secrets for your computer. One `NAME=value` on each line, with no spaces around `=`.
+
+`.env.local`:
+
+```
+DATABASE_URL=your-database-address
+EMAIL_KEY=your-key-here
+```
+
+Read it in code that runs on the server, such as `lib/database.ts`:
+
+```ts
+const url = process.env.DATABASE_URL
+if (!url) throw new Error('Add DATABASE_URL to .env.local')
+```
+
+Restart `npm run dev` after a change. [`.gitignore`](../files/gitignore.md) must list this file. On your host, type the same names in its settings page.
+
+**Not like this:** `NEXT_PUBLIC_EMAIL_KEY=...`. A name that starts with `NEXT_PUBLIC_` is sent to every visitor.
+
+### `next.config.ts`
+
+Settings for Next.js. An empty one is fine.
+
+This one sends people from an old address to a new one. `next.config.ts`:
+
+```ts
+import type { NextConfig } from 'next'
+
+const config: NextConfig = {
+  async redirects() {
+    return [{ source: '/blog', destination: '/posts', permanent: true }]
+  },
+}
+
+export default config
+```
+
+Restart `npm run dev` after a change.
+
+**Not like this:** a password in this file. It is saved in git. Use `.env.local`.
 
 ## Rules and habits
 

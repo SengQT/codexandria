@@ -22,17 +22,18 @@ For a web app: **Hover over a name** to see what you write with it.
 
 ## Folders
 
-**Hover over a name** to see what it can contain.
+**Hover over a name** to see what it can contain. **Click it** to see an example.
 
-- [`app/`](#what-goes-where "Can contain: most of your own code. Not here: settings, tests or passwords.")
-  - [`app/controllers/`](#what-goes-where "Can contain: classes that answer web requests. Not here: long HTML or long rules.")
-  - [`app/models/`](#what-goes-where "Can contain: classes for your data and its rules. Not here: HTML.")
-  - [`app/views/`](#what-goes-where "Can contain: pages that make the HTML. Not here: database code.")
-- [`config/routes.rb`](#what-goes-where "Can contain: which web address runs which code. Not here: features.")
-- [`db/migrate/`](#what-goes-where "Can contain: steps that create or change tables. Not here: the data itself, or passwords.")
-- [`public/`](#what-goes-where "Can contain: files anyone may download. Not here: passwords or private files.")
-- [`test/`](#what-goes-where "Can contain: code that checks your code. Not here: code the app needs to run.")
-- [`Gemfile`](#what-goes-where "Can contain: the packages your app needs, called gems. Not here: app code or passwords.")
+- [`app/`](#app "Can contain: most of your own code. Not here: settings, tests or passwords.")
+  - [`app/controllers/`](#appcontrollers "Can contain: classes that answer web requests. Not here: long HTML or long rules.")
+  - [`app/models/`](#appmodels "Can contain: classes for your data and its rules. Not here: HTML.")
+  - [`app/views/`](#appviews "Can contain: pages that make the HTML. Not here: database code.")
+- [`config/routes.rb`](#configroutesrb "Can contain: which web address runs which code. Not here: features.")
+- [`db/migrate/`](#dbmigrate "Can contain: steps that create or change tables. Not here: the data itself, or passwords.")
+- [`public/`](#public "Can contain: files anyone may download. Not here: passwords or private files.")
+- [`test/`](#test "Can contain: code that checks your code. Not here: code the app needs to run.")
+- [`Gemfile`](#gemfile "Can contain: the packages your app needs, called gems. Not here: app code or passwords.")
+- [`.gitignore`](../files/gitignore.md "Can contain: names of files git must skip, such as config/master.key and log/. Not here: the secrets themselves. Click for examples.")
 
 ## What goes where
 
@@ -47,6 +48,202 @@ For a web app: **Hover over a name** to see what you write with it.
 | `public/` | Files anyone may download | Passwords or private files |
 | `test/` | Code that checks your code | Code the app needs to run |
 | `Gemfile` | The packages your app needs, called gems | App code or passwords |
+| `.gitignore` | Names of files git must skip, such as `config/master.key` and `log/` | The secrets themselves |
+
+## Examples
+
+These examples fit together. They make a page at `/posts` that shows posts and saves new ones. The `scaffold` command in [Start it](#start-it) makes a longer version of the same files.
+
+### `app/`
+
+Most of your own code, sorted by job.
+
+- `app/controllers/posts_controller.rb` answers requests about posts.
+- `app/models/post.rb` is one post and its rules.
+- `app/views/posts/index.html.erb` is the page people see.
+- `app/assets/stylesheets/application.css` holds the styles.
+
+**Not like this:** `app/database_password.rb`. Secrets go in `bin/rails credentials:edit`.
+
+### `app/controllers/`
+
+A controller takes a request, asks a model for data and picks the answer.
+
+`app/controllers/posts_controller.rb`:
+
+```ruby
+class PostsController < ApplicationController
+  def index
+    @posts = Post.order(created_at: :desc)
+    @post = Post.new
+  end
+
+  def create
+    @post = Post.new(params.expect(post: [:title]))
+
+    if @post.save
+      redirect_to posts_path
+    else
+      @posts = Post.order(created_at: :desc)
+      render :index, status: :unprocessable_content
+    end
+  end
+end
+```
+
+`params.expect` lists what a form may fill in. As written, anyone can add a post, so check who is logged in before a real launch.
+
+**Not like this:** `Post.new(params[:post])`. Rails stops it, because a visitor could fill in any column.
+
+### `app/models/`
+
+A model is one kind of data. `Post` uses the table `posts`.
+
+`app/models/post.rb`:
+
+```ruby
+class Post < ApplicationRecord
+  validates :title, presence: true, length: { maximum: 100 }
+end
+```
+
+**Not like this:** `Post.where("title = '#{params[:title]}'")`. A visitor could change the database command. Write `Post.where(title: params[:title])`.
+
+### `app/views/`
+
+Pages. Rails picks `app/views/posts/index.html.erb` for the `index` part of `PostsController`.
+
+```erb
+<h1>Posts</h1>
+
+<% @posts.each do |post| %>
+  <p><%= post.title %></p>
+<% end %>
+
+<%= form_with model: @post do |form| %>
+  <%= form.label :title %>
+  <%= form.text_field :title, required: true, maxlength: 100 %>
+  <%= form.submit "Save" %>
+<% end %>
+```
+
+`<% %>` runs code. `<%= %>` also shows the result.
+
+**Not like this:** `<%= Post.where(hidden: false).count %>` in a page. Ask for data in the controller or model.
+
+### `config/routes.rb`
+
+The list of web addresses.
+
+```ruby
+Rails.application.routes.draw do
+  root "posts#index"
+  resources :posts, only: [:index, :create]
+end
+```
+
+`posts#index` means the `index` part of `PostsController`. Run `bin/rails routes` to see every address.
+
+**Not like this:** `resources :posts` when you only use two addresses. Rails then makes seven, and some lead to errors. Use `only:`.
+
+### `db/migrate/`
+
+One file for each change to the tables. Make one with `bin/rails generate model Post title:string`. Rails puts the date in the name, because the order matters.
+
+`db/migrate/20261224100000_create_posts.rb`:
+
+```ruby
+class CreatePosts < ActiveRecord::Migration[8.1]
+  def change
+    create_table :posts do |t|
+      t.string :title, null: false, limit: 100
+
+      t.timestamps
+    end
+  end
+end
+```
+
+Run it with `bin/rails db:migrate`.
+
+**Not like this:** changing a migration that already ran on the live site. It will not run again. Make a new one, such as `bin/rails generate migration AddBodyToPosts body:text`.
+
+### `public/`
+
+Files that visitors can open directly.
+
+- `public/robots.txt` tells search engines what to skip.
+- `public/404.html` is the page for a wrong address.
+- `public/menu.pdf` opens at `/menu.pdf`.
+
+**Not like this:** `public/users.csv`. Anyone could download it.
+
+### `test/`
+
+Code that checks your code.
+
+`test/models/post_test.rb`:
+
+```ruby
+require "test_helper"
+
+class PostTest < ActiveSupport::TestCase
+  test "a post needs a title" do
+    assert_not Post.new(title: "").valid?
+    assert Post.new(title: "Hello").valid?
+  end
+end
+```
+
+Run the tests with `bin/rails test`.
+
+**Not like this:** a test with no `assert`. It passes even when the code is wrong.
+
+### `Gemfile`
+
+The packages your app needs, called gems. The easy way to add one is a command:
+
+```sh
+bundle add pagy
+```
+
+By hand, add a line and then run `bundle install`:
+
+```ruby
+source "https://rubygems.org"
+
+gem "rails", "~> 8.1.4"
+gem "sqlite3", ">= 2.1"
+gem "puma", ">= 5.0"
+gem "pagy"
+
+group :development, :test do
+  gem "brakeman", require: false
+end
+```
+
+A gem in the `group` is only for your computer and tests.
+
+| Sign | Means | Allows |
+|---|---|---|
+| `"~> 8.1.4"` | Small fixes only | 8.1.9, not 8.2 |
+| `"~> 8.1"` | 8.1 or newer, but not 9 | 8.2, 8.9 |
+| `">= 2.1"` | This one or anything newer | 2.2, 3.0 |
+| no version | Any version | The newest that fits |
+
+Save `Gemfile.lock` in git too. It keeps the exact versions, so a line with no version is still safe.
+
+| You need | Gem |
+|---|---|
+| Login with email and password | Rails has it: `bin/rails generate authentication` |
+| Login with more features | `devise` |
+| Rules about who may do what | `pundit` |
+| Splitting long lists into pages | `pagy` |
+| Resizing images | `image_processing` |
+| PostgreSQL | `pg` |
+| Finding security mistakes | `brakeman` |
+
+**Not like this:** `gem install pagy` and nothing in the `Gemfile`. It works on your computer only. Use `bundle add`.
 
 ## Rules and habits
 

@@ -22,15 +22,16 @@ This is for a terminal program. **Hover over a name** to see what it does.
 
 ## Folders
 
-**Hover over a name** to see what it can contain and what does not belong there.
+**Hover over a name** to see what it can contain and what does not belong there. **Click** it to see an example.
 
-- [`src/`](#what-goes-where "Can contain: your .cpp files. Not here: built programs or other people's libraries.")
-  - [`src/main.cpp`](#what-goes-where "Can contain: the main function that starts the program. Not here: every feature in one long file.")
-- [`include/`](#what-goes-where "Can contain: header files (.h or .hpp) that say what your code offers. Not here: most of the working code.")
-- [`tests/`](#what-goes-where "Can contain: code that checks your code. Not here: code the program needs to run.")
-- [`external/`](#what-goes-where "Can contain: libraries made by other people. Not here: your own code.")
-- [`build/`](#what-goes-where "Can contain: what CMake builds. Not here: your own files, or anything you save in git.")
-- [`CMakeLists.txt`](#what-goes-where "Can contain: the list of files to build and how to build them. Not here: C++ code.")
+- [`src/`](#src "Can contain: your .cpp files. Not here: built programs or other people's libraries.")
+  - [`src/main.cpp`](#srcmaincpp "Can contain: the main function that starts the program. Not here: every feature in one long file.")
+- [`include/`](#include "Can contain: header files (.h or .hpp) that say what your code offers. Not here: most of the working code.")
+- [`tests/`](#tests "Can contain: code that checks your code. Not here: code the program needs to run.")
+- [`external/`](#external "Can contain: libraries made by other people. Not here: your own code.")
+- [`build/`](#build "Can contain: what CMake builds. Not here: your own files, or anything you save in git.")
+- [`CMakeLists.txt`](#cmakeliststxt "Can contain: the list of files to build and how to build them. Not here: C++ code.")
+- [`.gitignore`](../files/gitignore.md "Can contain: names of files git must skip. Not here: the secrets themselves.")
 
 ## What goes where
 
@@ -43,6 +44,175 @@ This is for a terminal program. **Hover over a name** to see what it does.
 | `external/` | Libraries made by other people | Your own code |
 | `build/` | What CMake builds | Your own files, or anything you save in git |
 | `CMakeLists.txt` | The list of files to build and how to build them | C++ code |
+| `.gitignore` | Names of files git must skip | The secrets themselves |
+
+## Examples
+
+### `src/`
+
+Your `.cpp` files, where the work is done.
+
+- `src/main.cpp`: starts the program
+- `src/greeting.cpp`: the code for one topic, here greetings
+
+`src/greeting.cpp`:
+
+```cpp
+#include "greeting.hpp"
+
+std::string greet(const std::string& name) {
+  return "Welcome to " + name;
+}
+```
+
+**Not like this:** a library you downloaded. It goes in `external/`, or CMake can get it for you.
+
+### `src/main.cpp`
+
+The first code that runs. Keep it short.
+
+```cpp
+#include <iostream>
+
+#include "greeting.hpp"
+
+int main() {
+  std::cout << greet("my-app") << '\n';
+}
+```
+
+Use `< >` for the language's own headers and for libraries. Use `" "` for your own files.
+
+**Not like this:** `#include "greeting.cpp"`. Include the `.hpp` file, and list the `.cpp` file in `CMakeLists.txt`.
+
+### `include/`
+
+Header files. They say which functions exist, so other files can use them.
+
+`include/greeting.hpp`:
+
+```cpp
+#pragma once
+
+#include <string>
+
+std::string greet(const std::string& name);
+```
+
+`#pragma once` stops the file from being read twice. The last line ends with `;` because the function's body is in `src/greeting.cpp`.
+
+**Not like this:** `using namespace std;` in a header. Every file that includes it gets it too. Write `std::` instead.
+
+### `tests/`
+
+Small programs that check your code. One that returns 0 has passed.
+
+`tests/greeting_test.cpp`:
+
+```cpp
+#include "greeting.hpp"
+
+int main() {
+  return greet("Sam") == "Welcome to Sam" ? 0 : 1;
+}
+```
+
+Run it after a build with `ctest --test-dir build`.
+
+**Not like this:** checks inside `src/main.cpp`. People who run your program do not need them.
+
+### `external/`
+
+Libraries by other people that you copy into your project. The starter app does not have this folder, because it needs none.
+
+- `external/json/`: one library, with its own licence file
+
+Often you do not need it: CMake can download a library, as shown under `CMakeLists.txt`.
+
+**Not like this:** changing the code in here. Your changes are lost when you update the library.
+
+### `build/`
+
+Everything CMake makes. These two commands make it, or make it again:
+
+```sh
+cmake -B build
+cmake --build build
+```
+
+- `build/myapp`: your program on Linux and macOS
+- `build\Debug\myapp.exe`: your program with Visual Studio on Windows
+
+If a build acts strangely, delete the folder and run both commands again.
+
+**Not like this:** saving `build/` in git. Put `/build/` in `.gitignore`.
+
+### `CMakeLists.txt`
+
+The list of files to build. The order matters: name the project first, then make a target, then add things to it.
+
+```cmake
+cmake_minimum_required(VERSION 3.20)
+project(myapp LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+add_library(core src/greeting.cpp)
+target_include_directories(core PUBLIC include)
+
+add_executable(myapp src/main.cpp)
+target_link_libraries(myapp PRIVATE core)
+
+enable_testing()
+add_executable(tests tests/greeting_test.cpp)
+target_link_libraries(tests PRIVATE core)
+add_test(NAME tests COMMAND tests)
+```
+
+`add_library` groups code that the program and the tests share. `add_executable` makes a program. To add a file, put a space and its name after the last one: `add_library(core src/greeting.cpp src/files.cpp)`.
+
+**Add a package.** C++ has no single package command. CMake can download a library when you build. This adds `fmt`, which formats text:
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(
+  fmt
+  GIT_REPOSITORY https://github.com/fmtlib/fmt.git
+  GIT_TAG 12.2.1
+)
+FetchContent_MakeAvailable(fmt)
+
+target_link_libraries(core PUBLIC fmt::fmt)
+```
+
+Put it after the `add_library` line, because `core` must exist first. Then you can write `#include <fmt/format.h>`.
+
+`GIT_TAG` is one exact version. Copy it from the library's Releases page, because some start with `v`. To update, change it and build again. If the library is already installed on your computer, use `find_package(fmt REQUIRED)` in place of the `FetchContent` lines. `find_package(fmt 12 REQUIRED)` also asks for a version.
+
+| You need | Library |
+|---|---|
+| Options in a terminal program | `CLI11` |
+| Read and write JSON | `nlohmann/json` |
+| Call a web address | `cpr` |
+| Better tests | `Catch2` |
+| A game or a window with graphics | `SFML` or `SDL` |
+
+**Not like this:** `GIT_TAG main`. The library can change at any time and break your build.
+
+### Passwords and keys
+
+Read them from the environment when the program runs. This needs `#include <cstdlib>`:
+
+```cpp
+const char* key = std::getenv("API_KEY");
+if (key == nullptr) {
+  std::cerr << "Set API_KEY first\n";
+  return 1;
+}
+```
+
+**Not like this:** a real key in a `.cpp` file. It can be found in your code and inside the built program.
 
 ## Rules and habits
 
