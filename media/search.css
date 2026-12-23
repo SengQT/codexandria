@@ -1,123 +1,106 @@
-html { scroll-padding: 110px 0 60px; }
-body { padding: 0 16px; color: var(--vscode-sideBar-foreground, var(--vscode-foreground)); }
+html { scroll-padding: 80px 0 56px; }
+body { padding: 0; color: var(--vscode-sideBar-foreground, var(--vscode-foreground)); line-height: 18px; }
 main { display: flex; flex-direction: column; min-height: 100vh; }
 
-header { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
-header img { width: 28px; height: 28px; }
-h1 { margin: 0; font: 600 1.35em Georgia, "Noto Serif", serif; }
+header { display: flex; align-items: center; gap: 6px; padding: 8px 12px 0; }
+header img { width: 20px; height: 20px; }
+h1 { margin: 0; font-size: 1em; font-weight: 600; }
 
-main:has(#query:placeholder-shown) header { flex-direction: column; }
-main:has(#query:placeholder-shown) header img { width: 72px; height: 72px; }
-main:has(#query:placeholder-shown) h1 { font-size: 1.9em; }
-main:has(#query:placeholder-shown) #status { text-align: center; }
-
-#top {
+#top, #bottom {
   position: sticky;
-  top: 0;
   z-index: 1;
-  padding: 8px 0;
+  padding: 8px 12px;
   background: var(--vscode-sideBar-background);
 }
+#top { top: 0; padding-top: 4px; }
 #bottom {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  position: sticky;
   bottom: 0;
-  z-index: 1;
   margin-top: auto;
-  padding: 8px 0;
-  background: var(--vscode-sideBar-background);
+  border-top: 1px solid var(--vscode-sideBarSectionHeader-border, transparent);
 }
-#picker { margin-bottom: 8px; }
-summary { padding: 6px 2px; cursor: pointer; }
+
+summary { padding: 4px 0; cursor: pointer; }
 #languages {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
   max-height: min(45vh, max(40px, calc(100vh - 160px)));
-  margin: 4px 0 0;
-  padding: 2px;
+  margin: 0 0 8px;
+  padding: 0;
   overflow-y: auto;
   list-style: none;
 }
-#languages button, #all, #create, #example, #more {
-  padding: 6px 12px;
+
+#create, #example, #more {
+  padding: 3px 6px;
   font: inherit;
   color: var(--vscode-button-secondaryForeground);
   background: var(--vscode-button-secondaryBackground);
   border: 1px solid var(--vscode-button-border, transparent);
-  border-radius: 4px;
+  border-radius: 2px;
   cursor: pointer;
 }
-#languages button:hover, #all:hover, #create:hover, #example:hover, #more:hover { background: var(--vscode-button-secondaryHoverBackground); }
-#create, #example { flex: 1 1 110px; }
-#all { margin: 4px 2px; }
-#more { margin-top: 8px; }
+#create, #example { flex: 1 1 auto; }
+#create { color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
+#create:hover { background: var(--vscode-button-hoverBackground); }
+#example:hover, #more:hover { background: var(--vscode-button-secondaryHoverBackground); }
+#more { margin: 8px 12px; }
 
 #query {
   box-sizing: border-box;
   width: 100%;
-  padding: 9px 14px;
+  padding: 3px 6px;
   font: inherit;
+  line-height: 18px;
   color: var(--vscode-input-foreground);
   background: var(--vscode-input-background);
   border: 1px solid var(--vscode-input-border, var(--vscode-widget-border, var(--vscode-descriptionForeground)));
-  border-radius: 20px;
+  border-radius: 2px;
 }
 .vscode-dark #query, .vscode-high-contrast:not(.vscode-high-contrast-light) #query { color-scheme: dark; }
 #query::placeholder { color: var(--vscode-input-placeholderForeground); }
-:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }
+:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
 
-#status, #problems { margin: 10px 2px 0; color: var(--vscode-descriptionForeground); overflow-wrap: anywhere; }
+#status, #problems { margin: 0 12px; color: var(--vscode-descriptionForeground); overflow-wrap: anywhere; }
 #problems { color: var(--vscode-errorForeground); white-space: pre-line; }
-#problems:empty { display: none; }
-#tip {
-  margin-top: 10px;
-  padding: 6px 2px;
-  text-align: start;
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-#tip:hover { text-decoration: underline; }
 
-#results { list-style: none; margin: 8px 0 0; padding: 0; }
-#results h2 { margin: 16px 8px 4px; font-size: 1em; font-weight: 600; }
-#results button {
-  display: block;
+#all, #languages button, #tip, #results button {
   width: 100%;
-  padding: 8px;
+  padding: 3px 12px;
   text-align: start;
   font: inherit;
   color: inherit;
   background: none;
   border: 0;
-  border-radius: 4px;
   cursor: pointer;
-  overflow-wrap: anywhere;
 }
-#results button:hover { background: var(--vscode-list-hoverBackground); }
-.title { display: block; font-size: 1.15em; color: var(--vscode-textLink-foreground); }
-#results button:hover .title { text-decoration: underline; }
-.file {
-  display: block;
-  padding-bottom: 2px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: .9em;
-  color: var(--vscode-descriptionForeground);
+#all, #languages button { padding: 3px 6px; }
+#tip { color: var(--vscode-descriptionForeground); }
+main:has(#query:not(:placeholder-shown)) #tip { display: none; }
+:is(#all, #languages button, #tip, #results button):hover { background: var(--vscode-list-hoverBackground); }
+:is(#all, #languages button, #tip, #results button):hover:not(:focus-visible) {
+  outline: 1px dashed var(--vscode-contrastActiveBorder, transparent);
+  outline-offset: -1px;
 }
 
+#results { list-style: none; margin: 4px 0 8px; padding: 0; }
+#results h2 { margin: 12px 12px 2px; font-size: .85em; font-weight: 600; }
+#results button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+}
+.title, .file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#results button:focus-visible .title { white-space: normal; }
+.file, .preview, .read { font-size: .9em; color: var(--vscode-descriptionForeground); }
+.file, .preview { grid-column: 1 / -1; }
+.read { grid-area: 1 / 2; }
 .preview {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-  margin-top: 2px;
+  overflow-wrap: anywhere;
 }
-.preview:empty { display: none; }
-.read { display: block; font-size: .9em; color: var(--vscode-descriptionForeground); }
