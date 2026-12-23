@@ -3,6 +3,7 @@
   "displayName": "Codexandria: Offline Coding Guides",
   "description": "Your own library of Alexandria for code. Search beginner build guides and your own docs, no internet needed.",
   "version": "0.0.1",
+  "preview": true,
   "publisher": "SengQT",
   "license": "Apache-2.0",
   "repository": { "type": "git", "url": "https://github.com/SengQT/codexandria.git" },
