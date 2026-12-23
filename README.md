@@ -20,7 +20,7 @@ npx --allow-git=root github:SengQT/codexandria typescript my-app
 
 npm 12 blocks downloads from GitHub unless you add `--allow-git=root`.
 
-Starter apps: `bash`, `cpp`, `go`, `html-css`, `javascript`, `python`, `rust` and `typescript`.
+Starter apps: `bash`, `cpp`, `dart`, `go`, `html-css`, `javascript`, `kotlin`, `python`, `rust`, `swift` and `typescript`.
 
 ## Try an example
 Click **Try an example** and pick one, such as the camera in your language. You get its code in a new folder, with the guide open beside a terminal.
