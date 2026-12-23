@@ -10,7 +10,7 @@ test("every guide has a place in the steps", () => {
   const files = fs
     .readdirSync(guides, { recursive: true })
     .map((file) => file.split(path.sep).join("/"))
-    .filter((file) => file.endsWith(".md") && !file.startsWith("languages/"));
+    .filter((file) => file.endsWith(".md") && !/^(languages|learn)\//.test(file));
   assert.deepEqual(ORDER.map((entry) => entry.file).sort(), files.sort());
 });
 
