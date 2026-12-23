@@ -2,12 +2,23 @@
 
 Your own library of Alexandria for code. Search beginner guides on **how to build things**, plus your own docs, without internet.
 
-> Work in progress: the search and the guides are still being written.
+> Work in progress: the guides are still being written.
 
 ## Use it
 1. Click the lighthouse in the left bar, or press `Ctrl+Alt+D`.
-2. Type what you are looking for. Results appear as you type.
+2. Pick a language to open its full guide, from the recommended stack to publishing. Or use the list: every document is there. Type to narrow the list. Results appear as you type.
 3. Click a result, or press `Enter` to open the first one. The up and down arrows move through the list.
+
+## Create an app
+Click **Create an app**, then pick a language, a name and a place. You get a new folder with starter files, a `.gitignore` and a README that says what goes where. Making the files works offline. Installing packages needs internet.
+
+From a terminal, with Node.js installed:
+
+```sh
+npx github:SengQT/codexandria typescript my-app
+```
+
+This one also runs `npm install` when the app needs it. Starter apps: `bash`, `cpp`, `go`, `html-css`, `javascript`, `python`, `rust` and `typescript`.
 
 ## Add your own docs
 Open Settings (`Ctrl+,`), search for `codexandria`, and add a folder such as `~/docs`.
@@ -17,7 +28,7 @@ It reads `.md`, `.mdx`, `.asc`, `.adoc` and `.txt` files up to 1 MB. Nothing lea
 Open this folder in VS Code and press `F5`. Run the tests with `npm test`. There is nothing to install.
 
 ## How this was made
-Idea, search and guides by SengQT. The project setup, search page, icon and tests were written with AI (Claude).
+Codexandria is SengQT's project.
 
 ## Licence
 [Apache 2.0](LICENSE). If you reuse this code, keep the licence and the [NOTICE](NOTICE) file.
