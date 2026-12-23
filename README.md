@@ -2,11 +2,9 @@
 
 Your own library of Alexandria for code. Search beginner guides on **how to build things**, plus your own docs, without internet.
 
-> Work in progress: the guides are still being written.
-
 ## Use it
 1. Click the lighthouse in the left bar, or press `Ctrl+Alt+D`.
-2. Pick a language to open its full guide, from the recommended stack to publishing. The list then shows only what fits that language. Or use the list: every document is there. Type to narrow the list. Results appear as you type.
+2. Pick a language to open its full guide, from the recommended stack to publishing. The list then shows only what fits that language. Or use the list: every document is there, in the order you need them: start, write, check, put online. Type to narrow the list. Results appear as you type.
 3. Click a result, or press `Enter` to open the first one. The up and down arrows move through the list.
 
 ## Create an app

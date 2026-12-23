@@ -82,6 +82,7 @@ summary { padding: 6px 2px; cursor: pointer; }
 #tip:hover { text-decoration: underline; }
 
 #results { list-style: none; margin: 8px 0 0; padding: 0; }
+#results h2 { margin: 16px 8px 4px; font-size: 1em; font-weight: 600; }
 #results button {
   display: block;
   width: 100%;

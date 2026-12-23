@@ -75,10 +75,18 @@ function showTip() {
   tip.textContent = `Tip. ${related[Math.floor(Math.random() * related.length)]}`;
 }
 
+function stepHeading(step) {
+  const heading = document.createElement("h2");
+  heading.textContent = step;
+  const item = document.createElement("li");
+  item.append(heading);
+  return item;
+}
+
 function showResults({ total, found }) {
   const focused = focusAt >= 0 ? focusAt : [...results.querySelectorAll("button")].indexOf(document.activeElement);
   focusAt = -1;
-  results.replaceChildren(...found.map((doc) => {
+  results.replaceChildren(...found.flatMap((doc, index) => {
     const button = document.createElement("button");
     button.type = "button";
     button.title = doc.file;
@@ -91,7 +99,8 @@ function showResults({ total, found }) {
     button.addEventListener("click", () => vscode.postMessage({ type: "open", path: doc.path }));
     const item = document.createElement("li");
     item.append(button);
-    return item;
+    if (query.value.trim() || doc.step === found[index - 1]?.step) return item;
+    return [stepHeading(doc.step), item];
   }));
   shownQuery = query.value;
   if (focused >= 0) (results.querySelectorAll("button")[focused] ?? query).focus();
