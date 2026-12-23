@@ -4,6 +4,11 @@ Your own library of Alexandria for code. Beginner guides on **how to write code 
 
 ![The Codexandria side bar: a language picker, a search box, and guides in steps](media/side-bar.png)
 
+## Install
+In VS Code, open **Extensions** (`Ctrl+Shift+X`), search for `Codexandria` and click **Install**. Then click the lighthouse in the left bar.
+
+This is a preview, so expect rough edges. If something is wrong or missing, [open an issue](https://github.com/SengQT/codexandria/issues).
+
 ## What is inside
 67 guides:
 
