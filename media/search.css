@@ -85,18 +85,19 @@ main:has(#query:not(:placeholder-shown)) #tip { display: none; }
   outline-offset: -1px;
 }
 
-#results { list-style: none; margin: 4px 0 8px; padding: 0; }
-#results h2 { margin: 12px 12px 2px; font-size: .85em; font-weight: 600; }
+#results, #results ul { list-style: none; margin: 0; padding: 0; }
+#results { margin: 4px 0 8px; }
+#results summary { padding: 4px 12px; }
+#results summary:hover { background: var(--vscode-list-hoverBackground); }
+#results h2 { display: inline; margin: 0; font-size: 1em; font-weight: 600; }
+#results details button { padding-inline-start: 26px; }
 #results button {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
 }
 .title, .file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #results button:focus-visible .title { white-space: normal; }
-.file, .preview, .read { font-size: .9em; color: var(--vscode-descriptionForeground); }
-.file, .preview { grid-column: 1 / -1; }
-.read { grid-area: 1 / 2; }
+.file, .preview { font-size: .9em; color: var(--vscode-descriptionForeground); }
 .preview {
   display: -webkit-box;
   -webkit-box-orient: vertical;

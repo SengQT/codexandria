@@ -22,10 +22,10 @@ The languages are Bash, C#, C++, Dart, Go, HTML and CSS, Java, JavaScript, Kotli
 
 ## Use it
 1. Click the lighthouse in the left bar, or press `Ctrl+Alt+D`.
-2. Search, or go down the list. It is in the order you need things.
+2. Search, or go down the list. It is in the order you need things. Click a heading to open or close it.
 3. Click a guide to open it. `Enter` opens the first result, and the up and down arrows move through the list.
 
-**Pick a language** opens its guide and hides what belongs to other languages. In the guides, hover over a folder name to see what goes in it, and click it for an example. Guides you have opened are marked **Read**.
+**Pick a language** opens its guide and hides what belongs to other languages. In the guides, hover over a folder name to see what goes in it, and click it for an example.
 
 ## Create an app
 Click **Create an app**, then pick a language, a name and a place. You get a new folder with starter files, a `.gitignore` and a README that says what goes where. VS Code opens the folder with a terminal, and runs `npm install` if the app needs it. Making the files works offline. Installing packages needs internet.
