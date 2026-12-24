@@ -4,7 +4,7 @@ const { startApp, startExample, finishProject } = require("./lib/start");
 const { explainError } = require("./lib/explain");
 
 function activate(context) {
-  const library = new LibraryView(context.extensionUri, context.globalState);
+  const library = new LibraryView(context.extensionUri);
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider("codexandria.library", library),
     vscode.commands.registerCommand("codexandria.search", () => library.show()),

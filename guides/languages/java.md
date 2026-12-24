@@ -1,6 +1,6 @@
 # Java app structure, stack and publishing
 
-This page shows how to build an app in Java, from an empty folder to a live server. The example is a web app made with Spring Boot and Maven, and you will see how it is structured. [Pick another language](../structure-a-web-app.md#pick-a-language)
+This page shows how to build an app in Java, from an empty folder to a live server. The example is a web app made with Spring Boot and Maven, and you will see how it is structured. [Which package to use for what](../packages/maven.md). [Pick another language](../structure-a-web-app.md#pick-a-language)
 
 ## What you can make
 

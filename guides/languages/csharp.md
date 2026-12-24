@@ -1,6 +1,6 @@
 # C# app structure, stack and publishing
 
-This page shows how to build an app in C#, from an empty folder to a live website. The example is a web app made with ASP.NET Core and Razor Pages, and you will see how it is structured. [Pick another language](../structure-a-web-app.md#pick-a-language)
+This page shows how to build an app in C#, from an empty folder to a live website. The example is a web app made with ASP.NET Core and Razor Pages, and you will see how it is structured. [Which package to use for what](../packages/nuget.md). [Pick another language](../structure-a-web-app.md#pick-a-language)
 
 ## What you can make
 

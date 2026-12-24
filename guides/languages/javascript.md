@@ -1,6 +1,6 @@
 # JavaScript app structure, stack and publishing
 
-How to build an app in JavaScript: what to use, how it is structured, and how to publish it. The main example is a web server made with Node.js and Express. [Pick another language](../structure-a-web-app.md#pick-a-language)
+How to build an app in JavaScript: what to use, how it is structured, and how to publish it. The main example is a web server made with Node.js and Express. [Which package to use for what](../packages/npm.md). [Pick another language](../structure-a-web-app.md#pick-a-language)
 
 ## What you can make
 

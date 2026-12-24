@@ -1,6 +1,6 @@
 # Bash and scripting app structure, stack and publishing
 
-How to build an app in Bash: what to write, how it is structured, and how to share it. A script is a text file full of terminal commands that run in order. [Pick another language](../structure-a-web-app.md#pick-a-language)
+How to build an app in Bash: what to write, how it is structured, and how to share it. A script is a text file full of terminal commands that run in order. [Which tool to use for what](../packages/bash-tools.md). [Pick another language](../structure-a-web-app.md#pick-a-language)
 
 ## What you can make
 

@@ -16,6 +16,14 @@ test("a picked language hides the guides of other languages and keeps the genera
   assert.equal(related(guide("use-git.md")), true);
 });
 
+test("every language shows exactly one packages guide", () => {
+  const packages = fs.readdirSync(path.join(__dirname, "..", "guides", "packages"));
+  for (const file of fs.readdirSync(path.join(__dirname, "..", "guides", "languages"))) {
+    const id = path.basename(file, ".md");
+    assert.equal(packages.filter((name) => relatedTo(id, guides)(guide("packages", name))).length, 1, id);
+  }
+});
+
 test("every language guide has its own filter", () => {
   for (const file of fs.readdirSync(path.join(__dirname, "..", "guides", "languages"))) {
     const id = path.basename(file, ".md");

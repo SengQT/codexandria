@@ -1,6 +1,6 @@
 # C++ app structure, stack and publishing
 
-This is how to build an app in C++, from the first file to a published app. It shows which tools to use, how the folders are structured and where to publish. The main example is a program for the terminal. [Pick another language](../structure-a-web-app.md#pick-a-language)
+This is how to build an app in C++, from the first file to a published app. It shows which tools to use, how the folders are structured and where to publish. The main example is a program for the terminal. [Which package to use for what](../packages/cpp.md). [Pick another language](../structure-a-web-app.md#pick-a-language)
 
 ## What you can make
 

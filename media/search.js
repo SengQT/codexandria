@@ -19,11 +19,16 @@ let openFirst = false;
 let limit = PAGE;
 let focusAt = -1;
 let language = vscode.getState()?.language;
+let openSteps = vscode.getState()?.openSteps ?? ["1. Start"];
 let tips = [];
 let tipsPath;
 
+function saveState() {
+  vscode.setState({ query: query.value, language, openSteps });
+}
+
 function runSearch() {
-  vscode.setState({ query: query.value, language });
+  saveState();
   if (!loaded) return;
   vscode.postMessage({ type: "search", query: query.value, limit, language: language?.id });
 }
@@ -75,25 +80,34 @@ function showTip() {
   tip.textContent = `Tip. ${related[Math.floor(Math.random() * related.length)]}`;
 }
 
-function stepHeading(step) {
+function stepGroup(step, items) {
   const heading = document.createElement("h2");
   heading.textContent = step;
+  const summary = document.createElement("summary");
+  summary.append(heading);
+  const list = document.createElement("ul");
+  list.role = "list";
+  list.append(...items);
+  const group = document.createElement("details");
+  group.open = openSteps.includes(step);
+  group.append(summary, list);
+  group.addEventListener("toggle", () => {
+    openSteps = openSteps.filter((name) => name !== step);
+    if (group.open) openSteps.push(step);
+    saveState();
+  });
   const item = document.createElement("li");
-  item.append(heading);
+  item.append(group);
   return item;
 }
 
-function showRead(button) {
-  const mark = document.createElement("span");
-  mark.className = "read";
-  mark.textContent = "✓ Read";
-  button.append(mark);
+function visibleStops() {
+  return [...results.querySelectorAll("summary, button")].filter((stop) => stop.checkVisibility());
 }
 
 function showResults({ total, found }) {
-  const focused = focusAt >= 0 ? focusAt : [...results.querySelectorAll("button")].indexOf(document.activeElement);
-  focusAt = -1;
-  results.replaceChildren(...found.flatMap((doc, index) => {
+  const focused = visibleStops().indexOf(document.activeElement);
+  const items = found.map((doc) => {
     const button = document.createElement("button");
     button.type = "button";
     button.title = doc.file ? `${doc.title}\n${doc.path}` : doc.title;
@@ -103,16 +117,24 @@ function showResults({ total, found }) {
       span.textContent = doc[part];
       button.append(span);
     }
-    button.dataset.path = doc.path;
-    if (doc.read) showRead(button);
     button.addEventListener("click", () => vscode.postMessage({ type: "open", path: doc.path }));
     const item = document.createElement("li");
     item.append(button);
-    if (query.value.trim() || doc.step === found[index - 1]?.step) return item;
-    return [stepHeading(doc.step), item];
-  }));
+    return item;
+  });
+  if (query.value.trim()) results.replaceChildren(...items);
+  else {
+    const steps = [...new Set(found.map((doc) => doc.step))];
+    results.replaceChildren(...steps.map((step) => stepGroup(step, items.filter((_, index) => found[index].step === step))));
+  }
   shownQuery = query.value;
-  if (focused >= 0) (results.querySelectorAll("button")[focused] ?? query).focus();
+  if (focusAt >= 0) {
+    const next = results.querySelectorAll("button")[focusAt];
+    const group = next?.closest("details");
+    if (group) group.open = true;
+    (next ?? query).focus();
+  } else if (focused >= 0) (visibleStops()[focused] ?? query).focus();
+  focusAt = -1;
   if (openFirst) results.querySelector("button")?.click();
   openFirst = false;
   more.hidden = total <= found.length;
@@ -124,10 +146,6 @@ function showResults({ total, found }) {
 
 window.addEventListener("message", ({ data }) => {
   if (data.type === "focus") query.select();
-  if (data.type === "read") {
-    const button = [...results.querySelectorAll("button")].find((result) => result.dataset.path === data.path);
-    if (button && !button.querySelector(".read")) showRead(button);
-  }
   if (data.type === "library") {
     loaded = true;
     libraryStatus = data.status;
@@ -189,7 +207,7 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && picker.open) return closePicker();
   const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
   if (!step || event.isComposing || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
-  const stops = [query, ...results.querySelectorAll("button")];
+  const stops = [query, ...visibleStops()];
   const current = stops.indexOf(document.activeElement);
   const next = current >= 0 && stops[current + step];
   if (!next) return;

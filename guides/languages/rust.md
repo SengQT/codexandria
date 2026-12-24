@@ -1,6 +1,6 @@
 # Rust app structure, stack and publishing
 
-This is how to build an app in Rust, from the first file to a published app. It shows which tools to use, how the folders are structured and where to publish. The main example is a terminal tool. [Pick another language](../structure-a-web-app.md#pick-a-language)
+This is how to build an app in Rust, from the first file to a published app. It shows which tools to use, how the folders are structured and where to publish. The main example is a terminal tool. [Which package to use for what](../packages/cargo.md). [Pick another language](../structure-a-web-app.md#pick-a-language)
 
 ## What you can make
 
