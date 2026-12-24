@@ -1,6 +1,6 @@
 # TypeScript app structure, stack and publishing
 
-How to build an app in TypeScript: what to use, how it is structured, and how to publish it. The main example is a web app made with Next.js. [Pick another language](../structure-a-web-app.md#pick-a-language)
+How to build an app in TypeScript: what to use, how it is structured, and how to publish it. The main example is a web app made with Next.js. [Which package to use for what](../packages/npm.md). [Pick another language](../structure-a-web-app.md#pick-a-language)
 
 ## What you can make
 

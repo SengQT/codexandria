@@ -1,6 +1,6 @@
 # PHP app structure, stack and publishing
 
-This page shows how to build an app in PHP, from an empty folder to a live website. The example is a web app made with Laravel, and you will see how it is structured. [Pick another language](../structure-a-web-app.md#pick-a-language)
+This page shows how to build an app in PHP, from an empty folder to a live website. The example is a web app made with Laravel, and you will see how it is structured. [Which package to use for what](../packages/composer.md). [Pick another language](../structure-a-web-app.md#pick-a-language)
 
 ## What you can make
 

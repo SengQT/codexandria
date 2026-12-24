@@ -1,6 +1,6 @@
 # Go app structure, stack and publishing
 
-This page shows how to build an app in Go, from an empty folder to a live server. The example is a small web server, and you will see how it is structured. A terminal tool uses the same folders. [Pick another language](../structure-a-web-app.md#pick-a-language)
+This page shows how to build an app in Go, from an empty folder to a live server. The example is a small web server, and you will see how it is structured. A terminal tool uses the same folders. [Which package to use for what](../packages/go.md). [Pick another language](../structure-a-web-app.md#pick-a-language)
 
 ## What you can make
 

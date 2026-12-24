@@ -10,10 +10,11 @@ In VS Code, open **Extensions** (`Ctrl+Shift+X`), search for `Codexandria` and c
 This is a preview, so expect rough edges. If something is wrong or missing, [open an issue](https://github.com/SengQT/codexandria/issues).
 
 ## What is inside
-67 guides:
+81 guides:
 
 - **Steps:** start a project, write it, check it, put it online.
 - **Things to build:** Telegram, Discord and Slack bots, a chat app, browser and VS Code extensions.
+- **Packages:** how to install packages with npm, pip and the tools of the other languages, which package is useful for what, and code examples.
 - **Learn a language:** two guides for each of 15 languages. The first teaches types, functions, folders and how to use a function from another folder. The second uses real things, such as the camera, files and web APIs.
 - **Language guides:** the stack, folders, requirements and publishing for each language.
 
@@ -52,6 +53,8 @@ Open Settings (`Ctrl+,`), search for `codexandria`, and add a folder such as `~/
 
 ## What was tested
 The code in the Learn guides was run on Linux, with fake cameras and stand-in services where a real one was needed. Code that needs an iPhone or Android phone was not run on one. Those guides say what else was not tested.
+
+The code in the Packages guides was run on Linux too. Each guide says what was not. The other packages in the tables were not tried. Their names were looked up online, except for the Bash tools and a few C++ libraries.
 
 ## Work on it
 Open this folder in VS Code and press `F5`. Run the tests with `npm test`. There is nothing to install.

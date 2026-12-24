@@ -1,6 +1,6 @@
 # Kotlin app structure, stack and publishing
 
-This is how to build an app in Kotlin, from the first file to a published app. It shows which tools to use, how the folders are structured and where to publish. The main example is an Android app. [Pick another language](../structure-a-web-app.md#pick-a-language)
+This is how to build an app in Kotlin, from the first file to a published app. It shows which tools to use, how the folders are structured and where to publish. The main example is an Android app. [Which package to use for what](../packages/gradle.md). [Pick another language](../structure-a-web-app.md#pick-a-language)
 
 ## What you can make
 

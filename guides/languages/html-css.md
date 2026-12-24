@@ -1,6 +1,6 @@
 # HTML and CSS app structure, stack and publishing
 
-How to build an app in HTML and CSS: what to use, how it is structured, and how to publish it. The main example is a plain website, with nothing to install. [Pick another language](../structure-a-web-app.md#pick-a-language)
+How to build an app in HTML and CSS: what to use, how it is structured, and how to publish it. The main example is a plain website, with nothing to install. [Which package to use for what](../packages/css.md). [Pick another language](../structure-a-web-app.md#pick-a-language)
 
 ## What you can make
 

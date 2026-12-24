@@ -1,6 +1,6 @@
 # Python app structure, stack and publishing
 
-How to build an app in Python: what to use, how it is structured, and how to publish it. The main example is a small web app made with Flask. [Pick another language](../structure-a-web-app.md#pick-a-language)
+How to build an app in Python: what to use, how it is structured, and how to publish it. The main example is a small web app made with Flask. [Which package to use for what](../packages/pip.md). [Pick another language](../structure-a-web-app.md#pick-a-language)
 
 ## What you can make
 

@@ -1,6 +1,6 @@
 # Ruby app structure, stack and publishing
 
-This page shows how to build an app in Ruby, from an empty folder to a live website. The example is a web app made with Ruby on Rails, and you will see how it is structured. [Pick another language](../structure-a-web-app.md#pick-a-language)
+This page shows how to build an app in Ruby, from an empty folder to a live website. The example is a web app made with Ruby on Rails, and you will see how it is structured. [Which package to use for what](../packages/gems.md). [Pick another language](../structure-a-web-app.md#pick-a-language)
 
 ## What you can make
 

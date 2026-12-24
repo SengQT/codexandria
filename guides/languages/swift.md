@@ -1,6 +1,6 @@
 # Swift app structure, stack and publishing
 
-This is how to build an app in Swift, from the first file to a published app. It shows which tools to use, how the folders are structured and where to publish. The main example is an iPhone app. [Pick another language](../structure-a-web-app.md#pick-a-language)
+This is how to build an app in Swift, from the first file to a published app. It shows which tools to use, how the folders are structured and where to publish. The main example is an iPhone app. [Which package to use for what](../packages/swift.md). [Pick another language](../structure-a-web-app.md#pick-a-language)
 
 ## What you can make
 
