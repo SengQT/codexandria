@@ -59,6 +59,8 @@ The code in the Packages guides was run on Linux too. Each guide says what was n
 ## Work on it
 Open this folder in VS Code and press `F5`. Run the tests with `npm test`. There is nothing to install.
 
+To release a version, change `version` in `package.json` and merge it into `main`. GitHub then publishes it to both stores.
+
 ## How this was made
 Codexandria is SengQT's project.
 
