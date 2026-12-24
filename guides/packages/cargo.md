@@ -2,6 +2,8 @@
 
 A package is code someone else wrote that you can use in your app. In Rust it is called a **crate**. `cargo` installs crates, and it comes with Rust. This page says how to install them, which one is useful for what, and how the main ones look in code.
 
+**Just starting?** You need `clap`, `serde` and `anyhow`. The rest of this page is for looking things up later.
+
 The examples on this page were run on Linux in December 2026.
 
 ## Install a crate

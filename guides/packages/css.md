@@ -2,6 +2,8 @@
 
 HTML and CSS need no packages, but some can save you time. This page says how to get them, which one is useful for what, and how the main ones look in code.
 
+**Just starting?** You need no package at all, or `@picocss/pico` for a tidy look. The rest of this page is for looking things up later.
+
 The examples on this page were run on Linux in December 2026, and the pages were opened in Chromium.
 
 ## Get a package

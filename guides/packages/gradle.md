@@ -2,6 +2,8 @@
 
 A package is code someone else wrote that you can use in your app. Gradle downloads them for Kotlin and Android. This page says how to install packages, which one is useful for what, and how the main ones look in code.
 
+**Just starting?** You need Compose for Android, and `kotlinx-coroutines-core`. The rest of this page is for looking things up later.
+
 The Coroutines and JSON examples were run on Linux in December 2026. The Android examples, Navigation and Room, were not run.
 
 ## Install a package

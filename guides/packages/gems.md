@@ -2,6 +2,8 @@
 
 A package is code someone else wrote that you can use in your app. In Ruby it is called a **gem**. Bundler installs gems for one project, and it comes with Ruby. This page says how to install gems, which one is useful for what, and how the main ones look in code.
 
+**Just starting?** You need `sinatra` for a small site or `rails` for a big one. The rest of this page is for looking things up later.
+
 The examples on this page were run on Linux in December 2026.
 
 ## Install a gem

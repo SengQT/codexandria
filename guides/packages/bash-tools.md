@@ -2,6 +2,8 @@
 
 Bash has no packages for your code. A script uses other programs, and your system's package manager installs them. This page says how to install them, which one is useful for what, and how the main ones look in a script.
 
+**Just starting?** You need `curl`, `jq` and `shellcheck`. The rest of this page is for looking things up later.
+
 The examples on this page were run on Linux in December 2026. The commands for Mac, Fedora and Arch were not.
 
 ## Install a tool

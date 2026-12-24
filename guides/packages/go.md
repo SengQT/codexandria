@@ -2,6 +2,8 @@
 
 A package is code you can use in your app. Go comes with many, so you need fewer from other people. This page says how to install packages, which one is useful for what, and how the main ones look in code.
 
+**Just starting?** You need no package at all, because Go has a web server, JSON and tests built in. The rest of this page is for looking things up later.
+
 The examples on this page were run on Linux in December 2026.
 
 ## Install a package

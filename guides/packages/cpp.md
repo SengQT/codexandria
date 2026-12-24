@@ -2,6 +2,8 @@
 
 A package is code someone else wrote that you can use in your app. In C++ it is called a **library**. This page says how to add libraries, which one is useful for what, and how the main ones look in code.
 
+**Just starting?** You need `nlohmann/json`, and `SFML` if you make a game. The rest of this page is for looking things up later.
+
 The examples on this page were run on Linux in December 2026.
 
 ## Add a library

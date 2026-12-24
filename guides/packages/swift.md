@@ -2,6 +2,8 @@
 
 A package is code someone else wrote that you can use in your app. Swift Package Manager installs them, and it comes with Swift and Xcode. This page says how to install packages, which one is useful for what, and how the main ones look in code.
 
+**Just starting?** You need no package at all, because SwiftUI, SwiftData and `URLSession` are built in. The rest of this page is for looking things up later.
+
 The examples on this page were run on Linux in December 2026. Kingfisher was not, because it needs a Mac.
 
 ## Install a package

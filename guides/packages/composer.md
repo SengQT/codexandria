@@ -2,6 +2,8 @@
 
 A package is code someone else wrote that you can use in your app. Composer installs them for PHP. Get it from getcomposer.org. This page says how to install packages, which one is useful for what, and how the main ones look in code.
 
+**Just starting?** You need `laravel/laravel`. The rest of this page is for looking things up later.
+
 The examples on this page were run on Linux in December 2026.
 
 ## Install a package
